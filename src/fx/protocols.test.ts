@@ -91,7 +91,7 @@ describe('exhibits 03 and 04 — optimistic exchange with BGLS escrows', () => {
     expect(statementBytes(t, 'aborted', 7).length).toBe(lab('crypto-lab-fair-exchange/ttp/v1').length + 16 + 1 + 4);
   });
 
-  it('honest path: four flows, both hold the other’s signature, the TTP receives 0 messages and sees nothing', () => {
+  it('honest path: four flows, both hold the other’s signature, the TTP receives 0 messages and sees nothing', { timeout: 60_000 }, /* measured 0.5 s on a laptop; CI runners are slower */ () => {
     const r = runExchange(SCHEDULES.honest, { mode: 'honest' }, world());
     expect([r.aliceHasBobs, r.bobHasAlices, r.fair, r.ttpReceived, r.ttpSeen.length, r.transcript.length]).toEqual([true, true, true, 0, 0, 4]);
     expect(r.checks.every((c) => c.ok)).toBe(true);
@@ -118,7 +118,7 @@ describe('exhibits 03 and 04 — optimistic exchange with BGLS escrows', () => {
     expect(r.transcript.at(-1)?.label).toBe('resolved');
   });
 
-  it('fail closed: a bad VES_B fails Alice’s pairing check and she aborts; junk deposits and unsigned aborts are refused by the honest TTP', () => {
+  it('fail closed: a bad VES_B fails Alice’s pairing check and she aborts; junk deposits and unsigned aborts are refused by the honest TTP', { timeout: 60_000 }, /* measured 0.6 s on a laptop; CI runners are slower */ () => {
     const r = runExchange(SCHEDULES.badVes, { mode: 'honest' }, world());
     expect(r.checks.find((c) => c.key === 'alice-checks-ves')?.ok).toBe(false);
     expect([r.aliceHasBobs, r.bobHasAlices, r.fair]).toEqual([false, false, true]);
@@ -151,7 +151,7 @@ describe('exhibits 03 and 04 — optimistic exchange with BGLS escrows', () => {
     expect(runExchange(inTime, { mode: 'honest' }, world()).bobHasAlices).toBe(true);
   });
 
-  it('NEGATIVE CLAIM (a): TTP offline until past the deadline — every check passes, Bob holds σ_A, Alice holds nothing', () => {
+  it('NEGATIVE CLAIM (a): TTP offline until past the deadline — every check passes, Bob holds σ_A, Alice holds nothing', { timeout: 60_000 }, /* measured 0.7 s on a laptop; CI runners are slower */ () => {
     const w = world();
     const r = runExchange(SCHEDULES.offlineFixture, OFFLINE, w);
     expect(r.checks.length).toBeGreaterThanOrEqual(6);
@@ -163,7 +163,7 @@ describe('exhibits 03 and 04 — optimistic exchange with BGLS escrows', () => {
     expect(runExchange(SCHEDULES.offlineFixture, { mode: 'honest' }, world()).fair).toBe(true);
   });
 
-  it('NEGATIVE CLAIM (b): a TTP colluding with Bob — every check passes, Bob holds σ_A, Alice holds a valid abort token and nothing else', () => {
+  it('NEGATIVE CLAIM (b): a TTP colluding with Bob — every check passes, Bob holds σ_A, Alice holds a valid abort token and nothing else', { timeout: 60_000 }, /* measured 0.6 s on a laptop; CI runners are slower */ () => {
     const w = world();
     const r = runExchange(SCHEDULES.collusionFixture, COLLUDING, w);
     expect(r.checks.every((c) => c.ok && c.enforced)).toBe(true);
@@ -176,7 +176,7 @@ describe('exhibits 03 and 04 — optimistic exchange with BGLS escrows', () => {
     expect(r.checks.find((c) => c.key.startsWith('alice-consistent'))?.ok).toBe(false);
   });
 
-  it('exhibit 04 grid: each cheat against each TTP — unfair with every check green exactly for (withhold, offline) and (junk deposit, colluding)', () => {
+  it('exhibit 04 grid: each cheat against each TTP — unfair with every check green exactly for (withhold, offline) and (junk deposit, colluding)', { timeout: 60_000 }, /* measured 1.8 s on a laptop; CI runners are slower */ () => {
     const grid: [string, string, boolean, boolean][] = [];
     for (const cheat of ['withhold', 'junk-deposit'] as const) {
       for (const [name, b] of [['honest', { mode: 'honest' as const }], ['offline', OFFLINE], ['colluding', COLLUDING]] as const) {

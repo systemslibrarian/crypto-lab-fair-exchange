@@ -23,7 +23,7 @@ describe('the Challenge game', () => {
     expect(g.bobKey).toBe(parseInt(block(0).slice(4, 8), 16));
   });
 
-  it('the worked program wins exactly as predicted: naive, unchecked, colluding always; optimistic never; gradual exactly when its one guessed bit is right', async () => {
+  it('the worked program wins exactly as predicted: naive, unchecked, colluding always; optimistic never; gradual exactly when its one guessed bit is right', { timeout: 60_000 }, /* measured 2.9 s on a laptop; CI runners are slower */ async () => {
     for (const id of ['naive', 'gradual-unchecked', 'colluding-ttp'] as const) {
       for (const s of [1, 2, 3]) expect((await play(id, worked, s)).won, `${id} ${s}`).toBe(true);
     }
@@ -40,7 +40,7 @@ describe('the Challenge game', () => {
     expect(wins).toBeLessThan(24);
   });
 
-  it('the control (honest play) never wins in any exercise', async () => {
+  it('the control (honest play) never wins in any exercise', { timeout: 60_000 }, /* measured 1.3 s on a laptop; CI runners are slower */ async () => {
     for (const id of Object.keys(EXERCISES) as ExerciseId[]) for (const s of [4, 5]) expect((await play(id, control, s)).won, id).toBe(false);
   });
 
@@ -55,7 +55,7 @@ describe('the Challenge game', () => {
     expect(out.record).toMatchObject({ received: 16, aliceRealBits: 15, rightKey: true });
   });
 
-  it('fail closed: a wrong bit against a commitment stops Alice; misuse of any oracle or a malformed answer ends the game', async () => {
+  it('fail closed: a wrong bit against a commitment stops Alice; misuse of any oracle or a malformed answer ends the game', { timeout: 60_000 }, /* measured 0.5 s on a laptop; CI runners are slower */ async () => {
     const g = await createFxGame('gradual', platform(11));
     const o = g.oracles as unknown as Required<Oracle>;
     const v = (await o.start()) as { yourKey: number; yourSalts: string[] };
