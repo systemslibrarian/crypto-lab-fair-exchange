@@ -256,7 +256,8 @@ export async function createFxGame(id: ExerciseId, platform: GamePlatform = webP
   // ---------- optimistic ----------
   const behaviour: TtpBehaviour = ex.colluding ? COLLUDING : { mode: 'honest' };
   const world = makeWorld(streamFrom(seed));
-  const x = new Exchange(world, behaviour);
+  // You are Bob: your moves are not held to the honest-party rules; Alice's are.
+  const x = new Exchange(world, behaviour, { deviating: ['bob'] });
   let tick = 1;
   x.apply({ tick, who: 'alice', act: 'send-ves' });
   let acts = 0;
@@ -293,10 +294,10 @@ export async function createFxGame(id: ExerciseId, platform: GamePlatform = webP
         let reply: Record<string, unknown> = {};
         if (move === 'send-escrow' || move === 'send-bad-escrow') {
           x.apply({ tick, who: 'bob', act: move === 'send-escrow' ? 'send-ves' : 'send-bad-ves' });
-          if (st.alice.ves && !st.alice.aborted && !st.alice.sentSig) {
+          if (st.alice.ves && st.alice.abort === 'none' && !st.alice.sentSig) {
             x.apply({ tick, who: 'alice', act: 'send-sig' });
             reply = { aliceSignature: hexOf(st.bob.holds!) };
-          } else if (!st.alice.ves && !st.alice.aborted && !st.alice.sentSig) {
+          } else if (!st.alice.ves && st.alice.abort === 'none' && !st.alice.sentSig) {
             x.apply({ tick, who: 'alice', act: 'abort' });
             reply = { aborted: true, statement: statement() };
           } else reply = { ignored: true };
@@ -320,7 +321,7 @@ export async function createFxGame(id: ExerciseId, platform: GamePlatform = webP
       if (!st.alice.holds) {
         tick++;
         if (st.alice.sentSig) x.apply({ tick, who: 'alice', act: 'resolve' });
-        else if (!st.alice.aborted) x.apply({ tick, who: 'alice', act: 'abort' });
+        else if (st.alice.abort === 'none') x.apply({ tick, who: 'alice', act: 'abort' });
       }
       const r = x.result();
       const got = blsVerify(world.keys.alice.publicKey, world.contract, safeHex(a.signature));

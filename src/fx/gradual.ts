@@ -13,6 +13,15 @@
  *   check tag   SHA-256("crypto-lab-fair-exchange/gradual/tag/v1" 0x00 ‖ k)   — public; a key guess is right iff it matches
  *   bit i       SHA-256("crypto-lab-fair-exchange/gradual/bit/v1" 0x00 ‖ i ‖ b ‖ salt16)
  * Bits are released most significant first; Alice sends bit i, then Bob sends his bit i.
+ *
+ * WHAT THE COMMITMENTS DO NOT CHECK (review F3, 2027-01-01). A commitment binds each released bit
+ * to the key the sender committed to. Nothing here checks that this key is the one the locked
+ * signature is encrypted under: an honest sender makes the lock, tag and commitments together, a
+ * malicious one need not. `lockMismatched` is that sender — commitments and check tag for one key,
+ * the signature encrypted under another. Every commitment check passes and the search finds the
+ * committed key, but what it decrypts is not a signature. So the one-bit lead is conditional on a
+ * consistent lock, valid commitments and equal search power; EGL's oblivious transfer (or a proof
+ * that the lock is well formed) is what this page leaves out.
  */
 import { sha256, sha512 } from '@noble/hashes/sha2.js';
 import { concat, equalBytes, labelled, type RandomBytes, u32, webRandom } from './bytes';
@@ -37,25 +46,50 @@ export const xor = (a: Uint8Array, b: Uint8Array): Uint8Array => Uint8Array.from
 export const bitOf = (k: number, i: number, n: number): number => (k >>> (n - i)) & 1;
 
 export interface Locked {
+  /** The key the ciphertext is encrypted under. */
   readonly key: number;
+  /** The key the check tag and the bit commitments are for — equal to `key` for an honest lock. */
+  readonly committedKey: number;
   readonly ciphertext: Uint8Array;
   readonly tag: Uint8Array;
   readonly salts: readonly Uint8Array[];
   readonly commitments: readonly Uint8Array[];
 }
 
-export function lock(signature: Uint8Array, n: number, random: RandomBytes): Locked {
+const drawKey = (random: RandomBytes, n: number): number => {
   const kb = random(4);
-  const key = (((kb[0] << 24) | (kb[1] << 16) | (kb[2] << 8) | kb[3]) >>> 0) % 2 ** n;
+  return (((kb[0] << 24) | (kb[1] << 16) | (kb[2] << 8) | kb[3]) >>> 0) % 2 ** n;
+};
+
+function build(signature: Uint8Array, n: number, key: number, committedKey: number, random: RandomBytes): Locked {
   const salts = Array.from({ length: n }, () => random(16));
   return {
-    key,
+    key, committedKey,
     ciphertext: xor(signature, keyStream(key)),
-    tag: checkTag(key),
+    tag: checkTag(committedKey),
     salts,
-    commitments: salts.map((s, j) => bitCommit(j + 1, bitOf(key, j + 1, n), s)),
+    commitments: salts.map((s, j) => bitCommit(j + 1, bitOf(committedKey, j + 1, n), s)),
   };
 }
+
+export function lock(signature: Uint8Array, n: number, random: RandomBytes): Locked {
+  const key = drawKey(random, n);
+  return build(signature, n, key, key, random);
+}
+
+/**
+ * A malicious lock (review F3): the check tag and every bit commitment are for one key, the
+ * signature is encrypted under a different one. Each piece is well formed on its own.
+ */
+export function lockMismatched(signature: Uint8Array, n: number, random: RandomBytes): Locked {
+  const committedKey = drawKey(random, n);
+  const drawn = drawKey(random, n);
+  const key = drawn === committedKey ? drawn ^ 1 : drawn;
+  return build(signature, n, key, committedKey, random);
+}
+
+/** Whether a lock's committed key opens it to a signature valid under `ownerPk` — what no check in the release can see. */
+export const lockLinked = (l: Locked, ownerPk: Uint8Array, contract: Uint8Array): boolean => edVerify(ownerPk, contract, xor(l.ciphertext, keyStream(l.committedKey)));
 
 export interface Opening { readonly i: number; readonly bit: number; readonly salt: Uint8Array }
 
@@ -96,6 +130,8 @@ export interface GradualOptions {
   readonly committed: boolean;
   /** Bob sends the complement of each of his bits. */
   readonly bobLies: boolean;
+  /** Review F3: Bob's lock is under a different key from the one his tag and commitments are for. */
+  readonly bobMismatched?: boolean;
   readonly cap?: number;
 }
 
@@ -113,8 +149,10 @@ export interface GradualRun {
   readonly checks: readonly CheckRow[];
   readonly bobSearch: Search;
   readonly aliceSearch: Search;
-  /** Bob's real-bit lead over Alice. */
+  /** Bob's real-bit lead over Alice (real = bits of the key that opens his lock). */
   readonly lead: number;
+  /** Bob's committed key opens his lock to his valid signature (false only for a mismatched lock). */
+  readonly bobLockLinked: boolean;
 }
 
 export function runGradual(opts: GradualOptions, parties: EdParties = edParties(), random: RandomBytes = webRandom): GradualRun {
@@ -124,7 +162,7 @@ export function runGradual(opts: GradualOptions, parties: EdParties = edParties(
   const sigA = edSign(parties.alice.secret, parties.contract);
   const sigB = edSign(parties.bob.secret, parties.contract);
   const aliceLock = lock(sigA, n, random);
-  const bobLock = lock(sigB, n, random);
+  const bobLock = opts.bobMismatched ? lockMismatched(sigB, n, random) : lock(sigB, n, random);
   const bobReceived: number[] = [];
   const aliceReceived: number[] = [];
   const checks: CheckRow[] = [];
@@ -136,7 +174,8 @@ export function runGradual(opts: GradualOptions, parties: EdParties = edParties(
     checks.push(check(`bob-checks-${i}`, `Bob checks Alice’s bit ${i} against her commitment`, aOk));
     bobReceived.push(a.bit);
     if (stop !== null && i >= stop) break;
-    const real = bitOf(bobLock.key, i, n);
+    // Bob releases the bits he committed to (for an honest lock, the key's own bits).
+    const real = bitOf(bobLock.committedKey, i, n);
     const b: Opening = { i, bit: opts.bobLies ? 1 - real : real, salt: bobLock.salts[i - 1] };
     if (opts.committed) {
       const bOk = equalBytes(bitCommit(b.i, b.bit, b.salt), bobLock.commitments[i - 1]);
@@ -154,5 +193,6 @@ export function runGradual(opts: GradualOptions, parties: EdParties = edParties(
   return {
     n, parties, aliceLock, bobLock, bobReceived, aliceReceived, aliceTrueBits, aliceStoppedOnBadBit, checks,
     bobSearch, aliceSearch, lead: bobReceived.length - aliceTrueBits,
+    bobLockLinked: lockLinked(bobLock, parties.bob.publicKey, parties.contract),
   };
 }

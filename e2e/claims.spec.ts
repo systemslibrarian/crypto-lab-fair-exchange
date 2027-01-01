@@ -42,7 +42,7 @@ type Exchange = {
   contract: string; alicePublicKey: string; bobPublicKey: string; ttpG1Key: string; ttpG2Key: string; deadline: number;
   escrows: Record<string, { omega: string; mu: string }>; aliceHolds: string | null; bobHolds: string | null;
   aliceHasBobs: boolean; bobHasAlices: boolean; ttpReceived: number; ttpSeen: string[];
-  transcript: { tick: number; from: string; to: string; label: string; delivered: boolean; checks: { key: string; ok: boolean }[] }[];
+  transcript: { tick: number; from: string; to: string; label: string; delivered: boolean; deviation?: string | null; checks: { key: string; ok: boolean }[] }[];
 };
 
 test.describe('displayed claims', () => {
@@ -96,6 +96,9 @@ test.describe('displayed claims', () => {
     expect(d.bobSearch.tried).toBe((d.aliceKey % 1024) + 1);
     expect(d.aliceSearch.tried).toBe((d.bobKey % 2048) + 1);
     await expect(page.locator('#gr-out')).toContainText('Alice’s worst-case search is 2× Bob’s');
+    // Review F3: the one-bit verdict states its conditions.
+    await expect(page.locator('#gr-out .verdict')).toContainText('provided Bob’s lock matches his commitments');
+    await expect(page.locator('#gr-conditional')).toHaveAttribute('data-linked', 'true');
     await expect(page.locator('#gr-bob-has li[data-bit]:not([data-bit="missing"])')).toHaveCount(14);
     await expect(page.locator('#gr-alice-has li[data-bit]:not([data-bit="missing"])')).toHaveCount(13);
   });
@@ -119,7 +122,7 @@ test.describe('displayed claims', () => {
   test('optimistic exchange, honest path: escrows and signatures re-checked with pairings written here; the TTP received nothing', async ({ page }) => {
     await boot(page, 'dark');
     await openTab(page, /Optimistic exchange/);
-    await expect(page.locator('#op-out .verdict[data-verdict="fair"]')).toBeVisible({ timeout: 60_000 });
+    await expect(page.locator('#op-out .verdict[data-verdict="both-hold"]')).toBeVisible({ timeout: 60_000 });
     const d = await raw<Exchange>(page, 'op-raw');
     expect(Fp12.eql(bls.pairing(G1.fromHex(d.ttpG1Key), G2.BASE), bls.pairing(G1.BASE, G2.fromHex(d.ttpG2Key)))).toBe(true);
     expect(vesOk(d.alicePublicKey, d.contract, d.ttpG2Key, d.escrows.alice)).toBe(true);
@@ -146,7 +149,7 @@ test.describe('displayed claims', () => {
     expect(d.transcript.map((t) => t.label)).toEqual(['VES_A', 'VES_B', 'σ_A', 'A-resolve', 'resolved']);
     await page.locator('#op-schedule').selectOption('abortThenResolve');
     await page.locator('#op-run').click();
-    await expect(page.locator('#op-out .verdict[data-verdict="fair"]')).toContainText('neither', { timeout: 60_000 });
+    await expect(page.locator('#op-out .verdict[data-verdict="neither-holds"]')).toContainText('neither', { timeout: 60_000 });
     d = await raw<Exchange>(page, 'op-raw');
     expect([d.aliceHolds, d.bobHolds]).toEqual([null, null]);
     expect(d.transcript.map((t) => t.label)).toEqual(['VES_A', 'abort', 'aborted', 'B-resolve', 'refusedAborted']);
@@ -197,5 +200,92 @@ test.describe('displayed claims', () => {
     await page.locator('#tp-run').click();
     await expect(out.locator('.verdict[data-verdict="fair"]')).toBeVisible({ timeout: 60_000 });
     await expect(out.locator('[data-claim="negative"]')).toHaveCount(0);
+  });
+
+  // ---- Outside review of 2027-01-01 (docs/review-2027-01-01.md) ----
+
+  test('review F1: a curated attack schedule labels every step that breaks an honest-party rule; an honest schedule has none', async ({ page }) => {
+    await boot(page, 'dark');
+    await openTab(page, /Optimistic exchange/);
+    await expect(page.locator('#op-out .verdict')).toBeVisible({ timeout: 60_000 });
+    await expect(page.locator('#op-deviating')).toHaveAttribute('data-deviating', 'none');
+    await expect(page.locator('#op-transcript .msg-deviation')).toHaveCount(0);
+    await page.locator('#op-schedule').selectOption('abortThenResolve');
+    await page.locator('#op-run').click();
+    await expect(page.locator('#op-out .verdict[data-verdict="neither-holds"]')).toBeVisible({ timeout: 60_000 });
+    await expect(page.locator('#op-deviating')).toHaveAttribute('data-deviating', 'bob');
+    await expect(page.locator('#op-deviating')).toHaveAttribute('data-bypassed', '1');
+    const d = await raw<Exchange>(page, 'op-raw');
+    // Re-derived from the honest rules: Bob never sent VES_B, so his resolve is the one deviation.
+    const sentVesB = d.transcript.some((t) => t.label === 'VES_B');
+    expect(sentVesB).toBe(false);
+    expect(d.transcript.filter((t) => t.deviation).map((t) => `${t.from}:${t.label}`)).toEqual(['bob:B-resolve']);
+    await expect(page.locator('#op-transcript li[data-label="B-resolve"] .msg-deviation')).toContainText('Bob resolves only after sending VES_B');
+  });
+
+  test('review F2: recoverable, collected in time, and expired — the deadline governs collecting a deposit', async ({ page }) => {
+    await boot(page, 'dark');
+    await openTab(page, /Optimistic exchange/);
+    await expect(page.locator('#op-out .verdict')).toBeVisible({ timeout: 60_000 });
+    type D = Exchange & { outcome: string; entitlement: { who: string; until: number } | null; judgedAt: number };
+    await page.locator('#op-schedule').selectOption('bobResolves');
+    await page.locator('#op-run').click();
+    const v = page.locator('#op-out .verdict[data-verdict="recoverable"]');
+    await expect(v).toBeVisible({ timeout: 60_000 });
+    let d = await raw<D>(page, 'op-raw');
+    // Bob holds Alice's valid signature (pairing written here); Alice holds nothing; the entitlement runs to the deadline.
+    expect(blsOk(d.alicePublicKey, d.contract, d.bobHolds)).toBe(true);
+    expect(d.aliceHolds).toBeNull();
+    expect(d.entitlement).toEqual({ who: 'alice', until: d.deadline });
+    expect(d.judgedAt).toBeLessThanOrEqual(d.deadline);
+    await expect(v).toContainText(`until tick ${d.deadline}`);
+    await expect(page.locator('#op-deadline')).toContainText('collecting a deposit already on record');
+    await page.locator('#op-schedule').selectOption('bobResolvesAliceCollects');
+    await page.locator('#op-run').click();
+    await expect(page.locator('#op-out .verdict[data-verdict="both-hold"]')).toBeVisible({ timeout: 60_000 });
+    d = await raw<D>(page, 'op-raw');
+    expect([blsOk(d.bobPublicKey, d.contract, d.aliceHolds), blsOk(d.alicePublicKey, d.contract, d.bobHolds)]).toEqual([true, true]);
+    expect(d.transcript.at(-1)?.label).toBe('resolved');
+    await page.locator('#op-schedule').selectOption('bobResolvesAliceLate');
+    await page.locator('#op-run').click();
+    await expect(page.locator('#op-out .verdict[data-verdict="unfair"]')).toBeVisible({ timeout: 60_000 });
+    d = await raw<D>(page, 'op-raw');
+    expect(d.transcript.at(-1)).toMatchObject({ label: 'refusedClosed', tick: d.deadline + 1 });
+    expect([d.entitlement, d.aliceHolds]).toEqual([null, null]);
+    expect(blsOk(d.alicePublicKey, d.contract, d.bobHolds)).toBe(true);
+  });
+
+  test('review F3: a lock that does not match its commitments — every commitment check green, and Alice’s search opens nothing', async ({ page }) => {
+    await boot(page, 'dark');
+    await openTab(page, /Gradual release/);
+    await expect(page.locator('#gr-out .verdict')).toBeVisible({ timeout: 30_000 });
+    await page.locator('#gr-fixture-mismatched').click();
+    await expect(page.locator('#gr-out .verdict[data-verdict="unlinked"]')).toBeVisible({ timeout: 30_000 });
+    const oks = await page.locator('#gr-checks [data-check]').evaluateAll((n) => n.map((e) => (e as HTMLElement).dataset.ok));
+    expect(oks.length).toBe(48);
+    expect(oks.every((o) => o === 'true')).toBe(true);
+    type D = { bobKey: number; bobCommittedKey: number; bobTag: string; bobCiphertext: string; contract: string; bobPublicKey: string; aliceReceived: number[]; bobLockLinked: boolean };
+    const d = await raw<D>(page, 'gr-raw');
+    const tag = (k: number) => createHash('sha256').update(Buffer.concat([lab('crypto-lab-fair-exchange/gradual/tag/v1'), u32(k)])).digest('hex');
+    const open = (ct: string, k: number) => { const pad = createHash('sha512').update(Buffer.concat([lab('crypto-lab-fair-exchange/gradual/pad/v1'), u32(k)])).digest(); return Buffer.from(hex(ct).map((b, i) => b ^ pad[i])).toString('hex'); };
+    expect(d.aliceReceived).toEqual(Array.from({ length: 24 }, (_, j) => (d.bobCommittedKey >>> (23 - j)) & 1));
+    expect(tag(d.bobCommittedKey)).toBe(d.bobTag);
+    expect(ed(d.bobPublicKey, d.contract, open(d.bobCiphertext, d.bobCommittedKey))).toBe(false);
+    expect(ed(d.bobPublicKey, d.contract, open(d.bobCiphertext, d.bobKey))).toBe(true);
+    expect(d.bobLockLinked).toBe(false);
+    await expect(page.locator('#gr-out .verdict')).toContainText('EVERY COMMITMENT CHECK PASSED');
+    await expect(page.locator('#gr-conditional')).toContainText('The one-bit lead is conditional.');
+  });
+
+  test('review F4: the pairing check is scoped to escrow validity, and the assumptions the page does not build are listed', async ({ page }) => {
+    await boot(page, 'dark');
+    await openTab(page, /Optimistic exchange/);
+    await expect(page.locator('#op-out .verdict')).toBeVisible({ timeout: 60_000 });
+    const scope = page.locator('#op-scope');
+    await expect(scope).toContainText('That an escrow is valid');
+    await expect(scope).toContainText('It is not a proof that the exchange is fair, and the protocol is not abuse-free.');
+    const items = await page.locator('#op-assumptions li').allTextContents();
+    expect(items.map((t) => t.split(':')[0])).toEqual(['Authenticated identities', 'Authenticated, resilient channels', 'Persistent, atomic records', 'Availability', 'Honesty of the TTP, and of every party not named as deviating.']);
+    expect(await page.locator('main').textContent()).not.toContain('follow Asokan, Shoup and Waidner');
   });
 });

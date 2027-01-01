@@ -17,6 +17,21 @@
  * The TTP keeps one record per transaction: none, aborted or resolved. An abort blocks every
  * later resolve; a resolve turns a later abort into a hand-over of the deposit.
  *
+ * HONEST-PARTY RULES (review F1, 2027-01-01). Each party's state separates what it REQUESTED from
+ * the TTP (a request sent, perhaps never delivered) from what the TTP ACCEPTED, and marks a party
+ * TERMINAL once it holds a signed final answer. `honestRule` says whether an honest party may take
+ * an action now; `Exchange.apply` refuses (throws ProtocolRuleError) when an honest party breaks
+ * one. A curated attack schedule names its deviating party; that party's steps bypass the rules and
+ * every bypass is labelled in the transcript (`deviation`).
+ *
+ * OUTCOMES (review F2). `result()` reports one of four: both hold, neither holds, RECOVERABLE (one
+ * holds; the other has an outstanding entitlement — a deposit of the other's signature in an honest
+ * TTP's record, collectable before the deadline) or unfair.
+ *
+ * THE DEADLINE governs every TTP service: after it the TTP answers every request with
+ * refusedClosed — new aborts, new resolves, and collecting a deposit it already holds. An
+ * entitlement not collected by the deadline is lost.
+ *
  * Design choices of this page (recorded in docs/brief.md): the contract carries a DEADLINE and
  * the TTP refuses requests after it, as a service that does not keep records forever must. ASW
  * §2.2 explain why a time limit is dangerous — a party who needs the TTP and cannot reach it in
@@ -182,15 +197,86 @@ export interface TranscriptRow {
   readonly detail: string;
   readonly checks: readonly CheckRow[];
   readonly delivered: boolean;
+  /** Set when the sender is the schedule's deviating party and this step breaks an honest-party rule: which rule. */
+  readonly deviation?: string;
 }
+
+/**
+ * The four outcomes. RECOVERABLE: one party holds the other's signature; the other holds nothing
+ * yet, but an honest TTP's record holds the first party's deposited signature for it and the
+ * deadline has not passed — fair only if it is collected in time.
+ */
+export type Outcome = 'both-hold' | 'neither-holds' | 'recoverable' | 'unfair';
+
+/**
+ * What became of a party's request to the TTP: none sent; REQUESTED (sent, but no answer arrived —
+ * it was not delivered); ACCEPTED (the TTP did what was asked); OVERRIDDEN (Alice's abort answered
+ * with the resolution already on record — a hand-over); REFUSED (a signed refusal).
+ */
+export type RequestStatus = 'none' | 'requested' | 'accepted' | 'overridden' | 'refused';
 
 export interface PartyState {
   ves: Ves | null; // the other's escrow, once verified
   holds: Uint8Array | null; // the other's signature, once verified
   sentSig: boolean;
   sentVes: boolean;
-  aborted: boolean;
-  resolved: boolean;
+  abort: RequestStatus;
+  resolve: RequestStatus;
+  /** The TTP's signed final answer to this party, once one arrived: the party's protocol is over. */
+  terminal: StatementKind | null;
+}
+
+/** An honest party asked to act against the protocol's rules. Nothing is sent and no state changes. */
+export class ProtocolRuleError extends Error {
+  constructor(readonly who: Party, readonly rule: string) {
+    super(`${NAME[who]} is honest and does not do this: ${rule}`);
+    this.name = 'ProtocolRuleError';
+  }
+}
+
+/**
+ * The honest-party rules (ASW §2.3's sub-protocol preconditions, with this page's deadline).
+ * Returns why an honest party may NOT take the action now, or null when it may.
+ */
+export function honestRule(st: Record<Party, PartyState>, a: Action, deadline: number): string | null {
+  const me = st[a.who];
+  const requested = me.abort !== 'none' || me.resolve !== 'none';
+  if (a.act === 'send-bad-ves') return 'an escrow that fails its own pairing check is a deviation';
+  if (a.act === 'resolve' && a.deposit === 'junk') return 'a deposit that is not a signature is a deviation';
+  if (a.act === 'send-ves') {
+    if (me.sentVes) return 'its escrow was already sent';
+    if (requested) return 'it has already gone to the TTP';
+    if (a.tick > deadline) return 'the contract’s deadline has passed';
+    if (a.who === 'bob' && !me.ves) return 'Bob sends VES_B only after checking VES_A';
+    return null;
+  }
+  if (a.act === 'send-sig') {
+    if (me.sentSig) return 'its signature was already sent';
+    if (requested) return 'it has already gone to the TTP (premature or post-abort send)';
+    if (a.who === 'alice') {
+      if (!me.ves) return 'Alice sends σ_A only after checking VES_B (premature send)';
+      if (a.tick > deadline) return 'past the deadline Alice could no longer resolve, so she does not send σ_A';
+      return null;
+    }
+    if (!me.holds) return 'Bob sends σ_B only after verifying σ_A';
+    return null;
+  }
+  if (me.terminal) return `it already holds the TTP’s final answer (${me.terminal}); a second request would be a replay`;
+  if (a.act === 'abort') {
+    if (me.sentSig) return 'Alice may abort only before she sends σ_A';
+    return null;
+  }
+  // resolve
+  if (me.holds) return 'it already holds the other’s signature';
+  if (!me.ves) return 'it holds no checked escrow of the other’s to present';
+  if (a.who === 'alice') {
+    if (!me.sentSig) return 'Alice resolves only after sending σ_A (before that she aborts)';
+    if (me.abort !== 'none') return 'Alice already asked to abort';
+    return null;
+  }
+  if (!me.sentVes) return 'Bob resolves only after sending VES_B';
+  if (me.sentSig) return 'Bob already sent σ_B';
+  return null;
 }
 
 export interface ExchangeRun {
@@ -207,7 +293,15 @@ export interface ExchangeRun {
   readonly bobHasAlices: boolean;
   readonly aliceHolds: Uint8Array | null;
   readonly bobHolds: Uint8Array | null;
+  /** Holdings balanced NOW: both hold, or neither does. Not the same as `outcome`. */
   readonly fair: boolean;
+  readonly outcome: Outcome;
+  /** Who has an outstanding entitlement at the TTP (a valid deposit not yet collected), and until when. */
+  readonly entitlement: { readonly who: Party; readonly until: number } | null;
+  /** The tick the outcome was judged at (the last action's, unless given). */
+  readonly judgedAt: number;
+  /** Parties this run allowed to deviate (a curated attack schedule); empty = every party honest. */
+  readonly deviating: readonly Party[];
   readonly refusals: readonly string[];
 }
 
@@ -227,28 +321,39 @@ export function verifyStatement(w: World, st: Statement): boolean {
 export class Exchange {
   readonly ttp: Ttp;
   readonly st: Record<Party, PartyState> = {
-    alice: { ves: null, holds: null, sentSig: false, sentVes: false, aborted: false, resolved: false },
-    bob: { ves: null, holds: null, sentSig: false, sentVes: false, aborted: false, resolved: false },
+    alice: { ves: null, holds: null, sentSig: false, sentVes: false, abort: 'none', resolve: 'none', terminal: null },
+    bob: { ves: null, holds: null, sentSig: false, sentVes: false, abort: 'none', resolve: 'none', terminal: null },
   };
   readonly transcript: TranscriptRow[] = [];
   readonly checks: CheckRow[];
   readonly refusals: string[] = [];
   readonly escrows: Partial<Record<Party, Ves>> = {};
   private lastTick = -Infinity;
+  /** Parties allowed to break the honest-party rules (a curated attack schedule). */
+  readonly deviating: readonly Party[];
+  /** The rule the current action bypasses, for its request row. */
+  private bypass: string | undefined;
 
-  constructor(readonly world: World, readonly behaviour: TtpBehaviour = { mode: 'honest' }) {
+  constructor(readonly world: World, readonly behaviour: TtpBehaviour = { mode: 'honest' }, opts: { readonly deviating?: readonly Party[] } = {}) {
     this.ttp = new Ttp(world, behaviour);
     this.checks = setupChecks(world);
+    this.deviating = opts.deviating ?? [];
   }
 
   private row(r: TranscriptRow): void {
-    this.transcript.push(r);
+    const labelled = this.bypass && r.from !== 'ttp' ? { ...r, deviation: this.bypass } : r;
+    this.transcript.push(labelled);
     this.checks.push(...r.checks);
+  }
+
+  /** The honest-party rule this action would break, or null. */
+  ruleFor(a: Action): string | null {
+    return honestRule(this.st, a, this.world.deadline);
   }
 
   private statementChecks(p: Party, s: Statement): CheckRow[] {
     // Alice knows whether she aborted; a claim that she did, when she did not, contradicts her record.
-    const consistent = !(p === 'alice' && s.kind === 'refusedAborted' && !this.st.alice.aborted);
+    const consistent = !(p === 'alice' && s.kind === 'refusedAborted' && this.st.alice.abort !== 'accepted');
     const pronoun = p === 'alice' ? 'her' : 'his';
     return [
       check(`${p}-statement-${s.tick}`, `${NAME[p]} checks the TTP’s statement is signed by the TTP and names this transaction`, verifyStatement(this.world, s)),
@@ -260,10 +365,21 @@ export class Exchange {
   lastStatement: Statement | null = null;
 
   apply(a: Action): void {
+    if (a.tick < this.lastTick) throw new RangeError('Actions must be in tick order.');
+    const rule = this.ruleFor(a);
+    if (rule !== null && !this.deviating.includes(a.who)) throw new ProtocolRuleError(a.who, rule);
+    this.bypass = rule ?? undefined;
+    this.lastTick = a.tick;
+    try {
+      this.step(a);
+    } finally {
+      this.bypass = undefined;
+    }
+  }
+
+  private step(a: Action): void {
     const w = this.world;
     const st = this.st;
-    if (a.tick < this.lastTick) throw new RangeError('Actions must be in tick order.');
-    this.lastTick = a.tick;
     const me = a.who;
     const you = other(me);
     const sigOf = (p: Party) => blsSign(w.keys[p].x, w.contract);
@@ -281,13 +397,18 @@ export class Exchange {
       if (ok) st[you].holds = sig;
       this.row({ tick: a.tick, from: me, to: you, label: `σ_${me === 'alice' ? 'A' : 'B'}`, detail: `${NAME[me]}’s BLS signature on the contract`, delivered: true, checks: [check(`${you}-checks-sig`, `${NAME[you]} verifies ${NAME[me]}’s signature: e(σ, g2) = e(H(M), v)`, ok)] });
     } else if (a.act === 'abort') {
+      // REQUESTED when sent; what the TTP did is recorded only from its answer.
+      st.alice.abort = 'requested';
       if (!this.ttp.online(a.tick)) {
         this.row({ tick: a.tick, from: 'alice', to: 'ttp', label: 'abort', detail: 'The request does not reach the TTP (unreachable).', delivered: false, checks: [] });
         return;
       }
-      st.alice.aborted = true;
       const res = this.ttp.abort(a.tick, blsSignRequest(w.keys.alice.x, abortBytes(w.txid)));
       this.lastStatement = res.statement;
+      if (verifyStatement(w, res.statement)) {
+        st.alice.abort = res.statement.kind === 'aborted' ? 'accepted' : res.statement.kind === 'resolved' ? 'overridden' : 'refused';
+        st.alice.terminal = res.statement.kind;
+      }
       this.row({ tick: a.tick, from: 'alice', to: 'ttp', label: 'abort', detail: 'Alice asks the TTP to block the transaction (signed request).', delivered: true, checks: [] });
       const got = res.deposit && blsVerify(w.keys.bob.publicKey, w.contract, res.deposit) ? res.deposit : null;
       if (got) st.alice.holds = got;
@@ -298,6 +419,7 @@ export class Exchange {
       });
     } else {
       const label = `${me === 'alice' ? 'A' : 'B'}-resolve`;
+      st[me].resolve = 'requested';
       if (!this.ttp.online(a.tick)) {
         this.row({ tick: a.tick, from: me, to: 'ttp', label, detail: 'The request does not reach the TTP (unreachable).', delivered: false, checks: [] });
         return;
@@ -305,9 +427,12 @@ export class Exchange {
       const theirVes = st[me].ves ?? this.escrows[you];
       if (!theirVes) throw new Error(`${NAME[me]} has no escrow to present.`);
       const deposit = a.deposit === 'junk' ? junkSignature(w.random(48)) : sigOf(me);
-      st[me].resolved = true;
       const res = this.ttp.resolve(a.tick, me, theirVes, deposit);
       this.lastStatement = res.statement;
+      if (verifyStatement(w, res.statement)) {
+        st[me].resolve = res.statement.kind === 'resolved' ? 'accepted' : 'refused';
+        st[me].terminal = res.statement.kind;
+      }
       this.row({ tick: a.tick, from: me, to: 'ttp', label, detail: `${NAME[me]} presents ${NAME[you]}’s escrow and deposits ${a.deposit === 'junk' ? 'bytes that are not a signature' : `${me === 'alice' ? 'her' : 'his'} own signature`}.`, delivered: true, checks: [] });
       const got = res.signature && blsVerify(w.keys[you].publicKey, w.contract, res.signature) ? res.signature : null;
       if (got) st[me].holds = got;
@@ -319,21 +444,44 @@ export class Exchange {
     }
   }
 
-  result(): ExchangeRun {
+  /**
+   * Whether `p`, holding nothing, is entitled to collect the other's signature: the TTP's record
+   * holds the other's deposit, it verifies under the other's key, and the TTP can still be
+   * reached at some tick from `now` to the deadline (inclusive). Returns the deadline, or null.
+   */
+  entitlement(p: Party, now: number): number | null {
+    const w = this.world;
+    // A colluding TTP keeps no deposits (see Ttp.resolve), so it never gives rise to an entitlement.
+    const dep = this.ttp.depositFor(p);
+    if (!dep || !blsVerify(w.keys[other(p)].publicKey, w.contract, dep)) return null;
+    for (let t = Math.max(now, 0); t <= w.deadline; t++) if (this.ttp.online(t)) return w.deadline;
+    return null;
+  }
+
+  /** The outcome, judged at `now` (by default the tick of the last action). */
+  result(now: number = Number.isFinite(this.lastTick) ? this.lastTick : 0): ExchangeRun {
     const w = this.world;
     const st = this.st;
     const aliceHasBobs = st.alice.holds !== null && blsVerify(w.keys.bob.publicKey, w.contract, st.alice.holds);
     const bobHasAlices = st.bob.holds !== null && blsVerify(w.keys.alice.publicKey, w.contract, st.bob.holds);
+    const lacking: Party | null = aliceHasBobs === bobHasAlices ? null : aliceHasBobs ? 'bob' : 'alice';
+    const until = lacking ? this.entitlement(lacking, now) : null;
+    const outcome: Outcome = lacking === null ? (aliceHasBobs ? 'both-hold' : 'neither-holds') : until !== null ? 'recoverable' : 'unfair';
     return {
       world: w, behaviour: this.behaviour, transcript: this.transcript, checks: this.checks, ttpReceived: this.ttp.received, ttpSeen: this.ttp.seen, escrows: this.escrows,
-      aliceHasBobs, bobHasAlices, aliceHolds: st.alice.holds, bobHolds: st.bob.holds, fair: aliceHasBobs === bobHasAlices, refusals: this.refusals,
+      aliceHasBobs, bobHasAlices, aliceHolds: st.alice.holds, bobHolds: st.bob.holds, fair: lacking === null, outcome,
+      entitlement: lacking && until !== null ? { who: lacking, until } : null, judgedAt: now, deviating: this.deviating, refusals: this.refusals,
     };
   }
 }
 
-/** Run a schedule of actions against a TTP with the given behaviour. Actions must be in tick order. */
-export function runExchange(actions: readonly Action[], behaviour: TtpBehaviour = { mode: 'honest' }, world: World = makeWorld()): ExchangeRun {
-  const x = new Exchange(world, behaviour);
+/**
+ * Run a schedule of actions against a TTP with the given behaviour. Actions must be in tick order.
+ * `deviating` names the parties the schedule lets break the honest-party rules (labelled per step);
+ * an honest party's rule-breaking action throws ProtocolRuleError.
+ */
+export function runExchange(actions: readonly Action[], behaviour: TtpBehaviour = { mode: 'honest' }, world: World = makeWorld(), deviating: readonly Party[] = []): ExchangeRun {
+  const x = new Exchange(world, behaviour, { deviating });
   for (const a of actions) x.apply(a);
   return x.result();
 }
@@ -362,6 +510,20 @@ export const SCHEDULES = {
   resolveThenAbort: [
     { tick: 1, who: 'alice', act: 'send-ves' }, { tick: 4, who: 'bob', act: 'resolve' }, { tick: 5, who: 'alice', act: 'abort' },
   ],
+  /** Review F2: Bob resolves honestly before Alice sends σ_A; she has not come back yet — RECOVERABLE. */
+  bobResolves: [
+    { tick: 1, who: 'alice', act: 'send-ves' }, { tick: 2, who: 'bob', act: 'send-ves' }, { tick: 3, who: 'bob', act: 'resolve' },
+  ],
+  /** …and Alice collects Bob's deposit before the deadline (her abort becomes a hand-over). */
+  bobResolvesAliceCollects: [
+    { tick: 1, who: 'alice', act: 'send-ves' }, { tick: 2, who: 'bob', act: 'send-ves' }, { tick: 3, who: 'bob', act: 'resolve' },
+    { tick: 7, who: 'alice', act: 'abort' },
+  ],
+  /** …and Alice comes back only after the deadline: the TTP will not hand over the deposit. */
+  bobResolvesAliceLate: [
+    { tick: 1, who: 'alice', act: 'send-ves' }, { tick: 2, who: 'bob', act: 'send-ves' }, { tick: 3, who: 'bob', act: 'resolve' },
+    { tick: DEADLINE + 1, who: 'alice', act: 'abort' },
+  ],
   badVes: [
     { tick: 1, who: 'alice', act: 'send-ves' }, { tick: 2, who: 'bob', act: 'send-bad-ves' }, { tick: 5, who: 'alice', act: 'abort' },
   ],
@@ -376,6 +538,21 @@ export const SCHEDULES = {
   ],
 } as const satisfies Record<string, readonly Action[]>;
 
+/**
+ * Which party each curated schedule lets deviate from the honest-party rules. Its steps that break
+ * a rule run anyway and are labelled in the transcript; every other party is held to the rules.
+ */
+export const SCHEDULE_DEVIATING: Record<keyof typeof SCHEDULES, readonly Party[]> = {
+  honest: [], bobWithholds: ['bob'], aliceAborts: ['bob'], abortThenResolve: ['bob'], resolveThenAbort: ['bob'], badVes: ['bob'],
+  bobResolves: [], bobResolvesAliceCollects: [], bobResolvesAliceLate: [], offlineFixture: ['bob'], collusionFixture: ['bob'],
+};
+
+export type ScheduleKey = keyof typeof SCHEDULES;
+/** Run a curated schedule with its declared deviating party. */
+export function runSchedule(key: ScheduleKey, behaviour: TtpBehaviour = { mode: 'honest' }, world: World = makeWorld()): ExchangeRun {
+  return runExchange(SCHEDULES[key], behaviour, world, SCHEDULE_DEVIATING[key]);
+}
+
 export const OFFLINE: TtpBehaviour = { mode: 'honest', offline: { from: 4, until: DEADLINE } };
 export const COLLUDING: TtpBehaviour = { mode: 'colluding' };
 
@@ -389,7 +566,7 @@ export type Cheat = 'withhold' | 'junk-deposit';
  *                 who never receives VES_B, aborts.
  */
 export function runCheat(cheat: Cheat, behaviour: TtpBehaviour, world: World = makeWorld()): ExchangeRun {
-  const x = new Exchange(world, behaviour);
+  const x = new Exchange(world, behaviour, { deviating: ['bob'] });
   const lost = () => x.transcript.at(-1)?.delivered === false;
   x.apply({ tick: 1, who: 'alice', act: 'send-ves' });
   if (cheat === 'withhold') {

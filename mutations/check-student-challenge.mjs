@@ -56,7 +56,7 @@ const mutations = [
   ["commitment check skipped", [[CHALLENGE, "if (ex.committed && hexOf(bitCommit(i, bit, fromHex(o!.salt as string))) !== hexOf(bobCommit[i - 1])) {", "if (ex.committed && ex.label.length < 0 && hexOf(bitCommit(i, bit, fromHex(o!.salt as string))) !== hexOf(bobCommit[i - 1])) {"]]],
   ["colluding TTP made honest", [[CHALLENGE, "const behaviour: TtpBehaviour = ex.colluding ? COLLUDING : { mode: 'honest' };", "const behaviour: TtpBehaviour = ex.colluding && ex.label.length < 0 ? COLLUDING : { mode: 'honest' };"]]],
   ["Alice never resolves", [[CHALLENGE, "        if (st.alice.sentSig) x.apply({ tick, who: 'alice', act: 'resolve' });", "        if (st.alice.sentSig && tick < 0) x.apply({ tick, who: 'alice', act: 'resolve' });"]]],
-  ["Alice signs before checking Bob’s escrow", [[CHALLENGE, "          if (st.alice.ves && !st.alice.aborted && !st.alice.sentSig) {", "          if (!st.alice.aborted && !st.alice.sentSig) {"]]],
+  ["Alice signs before checking Bob’s escrow", [[CHALLENGE, "          if (st.alice.ves && st.alice.abort === 'none' && !st.alice.sentSig) {", "          if (st.alice.abort === 'none' && !st.alice.sentSig) {"]]],
   ["forgotten sticky failure", [[CHALLENGE, "    if (failure) throw failure;\n    if (closed)", "    if (closed)"]]],
   ["a fifth act allowed", [[CHALLENGE, "if (!started || acts >= MAX_ACTS ||", "if (!started || acts >= MAX_ACTS + 1 ||"]]],
   ["any key answer accepted", [[CHALLENGE, "if (!(typeof k === 'number' && Number.isInteger(k) && k >= 0 && k < 2 ** n)) return fail(new TypeError(RETURN_KEY_MESSAGE));", "if (!(typeof k === 'number')) return fail(new TypeError(RETURN_KEY_MESSAGE));"]]],

@@ -66,7 +66,7 @@ export const EXHIBIT_NOTES = {
     { paper: RFC8032, why: 'The Ed25519 signatures the two parties swap. The lab signs and verifies with strict RFC 8032 verification and pins the section 7.1 test vectors.' },
   ],
   'panel-gradual': [
-    { paper: EGL, why: 'Step 4 of the protocol releases the keys bit by bit, alternately; the analysis notes that a party who stops then is ahead by at most one bit per key. The paper adds oblivious transfer and many keys so that cheating is caught with high probability — the page uses one key and a commitment per bit instead.' },
+    { paper: EGL, why: 'Step 4 of the protocol releases the keys bit by bit, alternately; the analysis notes that a party who stops then is ahead by at most one bit per key. The paper adds oblivious transfer and many keys so that cheating is caught with high probability — the page uses one key and a commitment per bit instead. Those commitments bind each bit to a key but do not show it is the key that locks the signature, so on the page the one-bit bound is conditional on a consistent lock.' },
     { paper: RFC8032, why: 'Each locked item is an Ed25519 signature; once a search finds the key, the decrypted signature is checked with real Ed25519 verification.' },
   ],
   'panel-optimistic': [

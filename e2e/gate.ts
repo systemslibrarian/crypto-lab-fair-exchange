@@ -677,15 +677,23 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await page.locator('#gr-run').click();
   await expect(page.locator('#gr-stopped')).toHaveCount(1, { timeout: 30_000 });
   await scanAt('Gradual: a false bit caught');
+  await page.locator('#gr-fixture-mismatched').click();
+  await expect(page.locator('#gr-out .verdict[data-verdict="unlinked"]')).toHaveCount(1, { timeout: 30_000 });
+  await scanAt('Gradual: a lock that does not match its commitments');
 
   // ── Optimistic exchange ─────────────────────────────────────────────────
   await openTab(page, /Optimistic exchange/, '#panel-optimistic');
-  await expect(page.locator('#op-out .verdict[data-verdict="fair"]')).toHaveCount(1, { timeout: 60_000 });
+  await expect(page.locator('#op-out .verdict[data-verdict="both-hold"]')).toHaveCount(1, { timeout: 60_000 });
   await scanAt('Optimistic: the honest path');
   await page.locator('#op-schedule').selectOption('badVes');
   await page.locator('#op-run').click();
   await expect(page.locator('#op-caught')).toHaveCount(1, { timeout: 60_000 });
-  await scanAt('Optimistic: a bad escrow caught');
+  await expect(page.locator('#op-transcript .msg-deviation')).toHaveCount(1);
+  await scanAt('Optimistic: a bad escrow caught, the deviation marked');
+  await page.locator('#op-schedule').selectOption('bobResolves');
+  await page.locator('#op-run').click();
+  await expect(page.locator('#op-out .verdict[data-verdict="recoverable"]')).toHaveCount(1, { timeout: 60_000 });
+  await scanAt('Optimistic: recoverable');
   await page.locator('#op-schedule').selectOption('bobWithholds');
   await page.locator('#op-run').click();
   await expect(page.locator('#op-extracted')).toHaveCount(1, { timeout: 60_000 });

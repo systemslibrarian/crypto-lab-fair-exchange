@@ -5,7 +5,7 @@
     "doi": "10.1007/978-1-4757-0602-4_19",
     "catalogId": "CL29763",
     "checkedUtc": "2026-12-31",
-    "note": "Who goes first?: Reports the result of Even and Yacobi: without the participation of a third party, no deterministic protocol can ensure that one party cannot obtain the other’s signature without yielding its own. The naive swap is the simplest case of it. Gradual release: Step 4 of the protocol releases the keys bit by bit, alternately; the analysis notes that a party who stops then is ahead by at most one bit per key. The paper adds oblivious transfer and many keys so that cheating is caught with high probability — the page uses one key and a commitment per bit instead. Challenge: The gradual exercises: a lead of one bit is the most a party who stops can get, so a cheater’s best is one guessed bit."
+    "note": "Who goes first?: Reports the result of Even and Yacobi: without the participation of a third party, no deterministic protocol can ensure that one party cannot obtain the other’s signature without yielding its own. The naive swap is the simplest case of it. Gradual release: Step 4 of the protocol releases the keys bit by bit, alternately; the analysis notes that a party who stops then is ahead by at most one bit per key. The paper adds oblivious transfer and many keys so that cheating is caught with high probability — the page uses one key and a commitment per bit instead. Those commitments bind each bit to a key but do not show it is the key that locks the signature, so on the page the one-bit bound is conditional on a consistent lock. Challenge: The gradual exercises: a lead of one bit is the most a party who stops can get, so a cheater’s best is one guessed bit."
   },
   {
     "label": "Optimistic fair exchange",
