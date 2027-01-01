@@ -226,7 +226,7 @@ export const MUTATIONS = [
     id: 'M28', what: "review F3: the search trusts the key it finds — the decrypted bytes are not verified (shown on the page)",
     file: 'src/fx/gradual.ts',
     anchor: "      return { missing, worstCase, ran: true, tried, found: k, holds: edVerify(ownerPk, contract, sig) };",
-    replace: "      return { missing, worstCase, ran: true, tried, found: k, holds: sig.length === 64 };",
+    replace: "      return { missing, worstCase, ran: true, tried, found: k, holds: sig.length === 64 && ownerPk.length + contract.length > 0 };",
     owner: CLAIM("review F3: a lock that does not match its commitments"),
   },
   {
