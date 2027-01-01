@@ -87,6 +87,17 @@ The ASW EUROCRYPT '98 extended abstract is not cited: the lab follows the journa
 6. **Time limit risk (ASW §2.2):** with a time limit, a party who needs the TTP and cannot reach it before the
    limit loses fairness.
 
+7. **Honest-party rules (ASW §2.3; added 2027-01-01, review F1):** B sends his escrow only after checking A's;
+   A sends her signature only on a checked escrow from B, else aborts; A may abort only before sending it and
+   resolves only after; B resolves only after sending his escrow; after the TTP answers, a party stops. The page
+   adds: Alice does not send σ_A past the deadline, and nobody repeats an answered request.
+8. **Outcomes (review F2):** both hold, neither holds, recoverable (one holds; the TTP's record holds a valid
+   deposit for the other, collectable before the deadline), unfair. The deadline governs every TTP service,
+   including collecting a deposit.
+9. **Gradual release is conditional (review F3):** bit commitments bind the released bits to a committed key, not
+   to the key the signature is locked under; the one-bit lead needs a consistent lock, binding commitments and
+   equal search power. EGL get the link from oblivious transfer, which this page leaves out.
+
 ---
 
 ## SCOPE — exhibits in order
@@ -152,6 +163,15 @@ E. Protocol outcomes (hand-derived from ASW's rules): honest → both hold, TTP 
    A-resolve gives Alice σ_B; abort first → later resolve refused, neither holds the other's signature;
    resolve first → later abort returns σ_B to Alice.
 F. Challenge best success (hand-derived): naive 1, gradual-unchecked 1, gradual 1/2, optimistic 0, colluding-ttp 1.
+G. (review F1) An honest party refuses a premature send, a post-abort send and a replayed request, changing
+   nothing; a refused abort is REFUSED, an undelivered one REQUESTED; a refused resolve leaves the party holding
+   nothing; the curated schedules that bypass a rule are exactly abortThenResolve, resolveThenAbort, badVes and
+   the collusion fixture, and each bypass is labelled.
+H. (review F2) Bob resolves at tick 3 → RECOVERABLE until tick 10; Alice aborts at tick 7 → the hand-over, both
+   hold, σ_B byte-identical to H(M)^x_B; Alice aborts at tick 11 → refusedClosed, unfair.
+I. (review F3) With a mismatched lock and full release, all 2n commitment checks pass, the search finds the
+   committed key in one try, and the opened bytes are not a valid Ed25519 signature; the true key opens Bob's.
+J. (review F4) The page scopes the pairing check to escrow validity and lists the five assumptions.
 
 ## MUTATIONS (break the mechanism behind each verdict)
 
@@ -159,6 +179,10 @@ VES verify drops the e(μ, v') factor; adjudication skips the validity check; ab
 resolve no longer stores the deposit; A-resolve ignores an abort; bit-commitment check skipped; stop-point
 missing-count off by one; Ed25519 verification replaced by a length check; TTP counts its messages wrongly;
 deadline comparison inverted; Challenge win check ignores Alice's holdings; Challenge gradual lead threshold off by one.
+Added 2027-01-01 (review): a premature send allowed; abort / resolve marked accepted whatever the TTP says; a
+replay allowed; deviations unlabelled; the deposit ignored in the outcome; an entitlement outliving the deadline;
+an unverified deposit recorded; the gradual search trusting the key it finds; released bits from the lock key;
+the pairing-check scope and the one-bit conditions removed from the page.
 
 ---
 

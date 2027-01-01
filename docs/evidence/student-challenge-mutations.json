@@ -1,20 +1,20 @@
 {
-  "recordedAt": "2027-01-01T04:04:30.700Z",
+  "recordedAt": "2027-01-01T12:23:54.946Z",
   "baselinePassed": 8,
   "baselineBuildPassed": true,
   "baselineBundle": {
-    "file": "challenge-kit-BJDXpaoh.js index-BTRQx9oP.js noble-BT3OUwbe.js optimisticPanel-Bk4j0hwu.js pairing-Bql-4B2b.js runtime-BIgedrjH.js student-challenge-iLuGWYsw.js ttpPanel-DH2Of_Bk.js",
-    "sha256": "7215dd25764079791f1afc5399cab4b71a3aa3aeb5459a51fb936f5c9059b7ea"
+    "file": "challenge-kit-BJDXpaoh.js index-z-kWYh7s.js noble-BT3OUwbe.js optimisticPanel-CdqH5vVv.js pairing-COPwSiqy.js runtime-BIgedrjH.js student-challenge-CTs7Auv4.js ttpPanel-BeKK0hOu.js",
+    "sha256": "18025e9970e33b9b12f9867d3b2bd77c65eeb1ba827156b30a4025704117972a"
   },
   "validationCommand": "npm run build",
   "sources": {
-    "src/challenge/fx-game.ts": "ccebbf5cc0e091c7a081c6b387e31e642fac8321de961b44d25067d44a7bbba9"
+    "src/challenge/fx-game.ts": "b1129cd6fb140455366021235e3b75c1db2774d3222f4fb1e206d808edc0b9bb"
   },
   "testsSha256": {
     "src/challenge/fx-game.test.ts": "1d07c84af76adc9beecaa6bebc3d4545e8a283dd0e623a9fd4ee0e9875d5ee9d",
     "src/challenge/fixtures.test.ts": "df7663e5dd6bc9527193372f8a8ec79864e05da29813a626aeb48caee283dec8"
   },
-  "runnerSha256": "5d9a87b27c6447e49918fa40fa61b8228d09d79e9093d2c669a7197c3599deb3",
+  "runnerSha256": "1b9c4056fde3b3fcf861b74ff6dfcacf4ebebbf131a2d619d9386fff7c96d066",
   "sharedRunner": {
     "resolved": "git+https://github.com/systemslibrarian/crypto-lab-hidden-bit.git#b70969fc88ded0ca8c983a9d1874f720072fbbd8",
     "integrity": "sha512-5S1yDr3Xif6/Ps52uUXmHxkPPZN7HIDRRDOT/iXcAAL0mqEoVEHqjWgyUPlIXJ76ZjORxd5aqcA3pzFp/V/Ozg=="
@@ -24,7 +24,7 @@
       "name": "inverted scorer",
       "owner": "the Challenge game the worked program wins exactly as predicted: naive, unchecked, colluding always; optimistic never; gradual exactly when its one guessed bit is right",
       "failureMessages": [
-        "AssertionError: naive 1: expected false to be true // Object.is equality\n    at /tmp/fair-exchange-challenge-mutations-HV5DRm/src/challenge/fx-game.test.ts:28:88\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/crypto-lab-fair-exchange/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        "AssertionError: naive 1: expected false to be true // Object.is equality\n    at /tmp/fair-exchange-challenge-mutations-fEW6mT/src/challenge/fx-game.test.ts:28:88\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/crypto-lab-fair-exchange/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
       ],
       "otherFailures": [
         "shared browser/Python fixtures cases.json: real games, every oracle call and reply, and the outcome",
@@ -33,12 +33,12 @@
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "challenge-kit-BJDXpaoh.js index-BFKUln1v.js noble-BT3OUwbe.js optimisticPanel-Cg-FnH54.js pairing-Bql-4B2b.js runtime-BIgedrjH.js student-challenge-DXJu8vt0.js ttpPanel-CUnVEFoq.js",
-        "sha256": "227571ecceb8023861d1244a65488ee3974b75c59fd9c933ec314fcb23af27f4"
+        "file": "challenge-kit-BJDXpaoh.js index-Dns7OcP1.js noble-BT3OUwbe.js optimisticPanel-BCuQbplJ.js pairing-COPwSiqy.js runtime-BIgedrjH.js student-challenge-BrT8Z-WI.js ttpPanel-BCbMZxS-.js",
+        "sha256": "d86328179287f29a8a5ca9507046978c8687b1d43f047aeec7f8011058a56d64"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
-        "src/challenge/fx-game.ts": "c1903e901a3021b0192ae7e7d46bfd897742ffa87fc3823a7d80ac8756c97748"
+        "src/challenge/fx-game.ts": "b08756b9e677fc6d2e39f2d0dc4773a2bae3c845d114a5d7b04df24a827b32d3"
       },
       "killed": true
     },
@@ -46,7 +46,7 @@
       "name": "Alice’s holdings ignored",
       "owner": "the Challenge game the control (honest play) never wins in any exercise",
       "failureMessages": [
-        "AssertionError: naive: expected true to be false // Object.is equality\n    at /tmp/fair-exchange-challenge-mutations-HV5DRm/src/challenge/fx-game.test.ts:44:131\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/crypto-lab-fair-exchange/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        "AssertionError: naive: expected true to be false // Object.is equality\n    at /tmp/fair-exchange-challenge-mutations-fEW6mT/src/challenge/fx-game.test.ts:44:131\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/crypto-lab-fair-exchange/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
       ],
       "otherFailures": [
         "shared browser/Python fixtures cases.json: real games, every oracle call and reply, and the outcome",
@@ -55,12 +55,12 @@
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "challenge-kit-BJDXpaoh.js index-BkRnAXUe.js noble-BT3OUwbe.js optimisticPanel-kUpvuzWH.js pairing-Bql-4B2b.js runtime-BIgedrjH.js student-challenge-Dy3YyApS.js ttpPanel-DeWp9dYH.js",
-        "sha256": "6606d43dcf1739cab9ed4e38231d81f9134ed90e09945e3bb6051f803507c0f8"
+        "file": "challenge-kit-BJDXpaoh.js index-CrGaIycf.js noble-BT3OUwbe.js optimisticPanel-RI1DoNPv.js pairing-COPwSiqy.js runtime-BIgedrjH.js student-challenge-6P3myoyW.js ttpPanel-BYs3KRUj.js",
+        "sha256": "3e8125f9f73683a79028470d7b1d25f66dc57ae7febe05214c7af65eee8d8bae"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
-        "src/challenge/fx-game.ts": "86534be0cae5abcde6ec54f8d2b3701c7461c1650280ad1c7c29c268eee83f00"
+        "src/challenge/fx-game.ts": "d15d531f58d35cae48f0fbc71fe65352811863ee9526b9118400e3031406284f"
       },
       "killed": true
     },
@@ -68,18 +68,18 @@
       "name": "lead threshold off by one",
       "owner": "the Challenge game gradual: a lead of one bit is not enough — stopping after Alice’s last bit leaves her 15 of yours",
       "failureMessages": [
-        "AssertionError: expected true to be false // Object.is equality\n    at /tmp/fair-exchange-challenge-mutations-HV5DRm/src/challenge/fx-game.test.ts:54:21\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/crypto-lab-fair-exchange/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        "AssertionError: expected true to be false // Object.is equality\n    at /tmp/fair-exchange-challenge-mutations-fEW6mT/src/challenge/fx-game.test.ts:54:21\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/crypto-lab-fair-exchange/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
       ],
       "otherFailures": [],
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "challenge-kit-BJDXpaoh.js index-DovojSwZ.js noble-BT3OUwbe.js optimisticPanel-CNQ1VzfX.js pairing-Bql-4B2b.js runtime-BIgedrjH.js student-challenge-DYpn-Hr-.js ttpPanel-C3en8Xx8.js",
-        "sha256": "20ad1b86c95029cd9b7daedf9f92a30de508a16d7c102508899c60616ef54efd"
+        "file": "challenge-kit-BJDXpaoh.js index-DEiGz28u.js noble-BT3OUwbe.js optimisticPanel-Cup7iOvB.js pairing-COPwSiqy.js runtime-BIgedrjH.js student-challenge-D_rZmnxC.js ttpPanel-C01HRjo2.js",
+        "sha256": "7c4fe74d689aa61720342392dcd160d2e02dd94f9dfdf218d292c4e40a0b4298"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
-        "src/challenge/fx-game.ts": "7ae113ea3fa8021976980955de47061bf5ec8b41e5eead226fda39dff2ff8ac4"
+        "src/challenge/fx-game.ts": "79f2bec1a3525b9197efb6215f693837b11e2272d1b0b3aa59fbbc84292bf0af"
       },
       "killed": true
     },
@@ -87,18 +87,18 @@
       "name": "commitment check skipped",
       "owner": "the Challenge game fail closed: a wrong bit against a commitment stops Alice; misuse of any oracle or a malformed answer ends the game",
       "failureMessages": [
-        "AssertionError: expected undefined to be true // Object.is equality\n    at /tmp/fair-exchange-challenge-mutations-HV5DRm/src/challenge/fx-game.test.ts:63:23\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/crypto-lab-fair-exchange/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        "AssertionError: expected undefined to be true // Object.is equality\n    at /tmp/fair-exchange-challenge-mutations-fEW6mT/src/challenge/fx-game.test.ts:63:23\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/crypto-lab-fair-exchange/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
       ],
       "otherFailures": [],
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "challenge-kit-BJDXpaoh.js index-DGONgYV7.js noble-BT3OUwbe.js optimisticPanel-BkC6SvLU.js pairing-Bql-4B2b.js runtime-BIgedrjH.js student-challenge-CL897Poy.js ttpPanel-mnBfaX61.js",
-        "sha256": "91655bce77e756bd6487582e2c8e34c4a27139375a2595fe1d185020912ae8db"
+        "file": "challenge-kit-BJDXpaoh.js index-Bmzmvonp.js noble-BT3OUwbe.js optimisticPanel-DbDDlr7R.js pairing-COPwSiqy.js runtime-BIgedrjH.js student-challenge-CCgZG-Ef.js ttpPanel-nmY19uQW.js",
+        "sha256": "840531a414fc9ea82205960480af8b20fd8cc2dc326b355335c74ad4a97033f1"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
-        "src/challenge/fx-game.ts": "685a98115a5605b0095bf8af28382e37f9986004f7df484bb47963a5e380d40a"
+        "src/challenge/fx-game.ts": "415ff8f33b6fc08928c537ccbe13d6e5d666a6e5000e8edaa8ab44f52a5dde35"
       },
       "killed": true
     },
@@ -106,7 +106,7 @@
       "name": "colluding TTP made honest",
       "owner": "the Challenge game the worked program wins exactly as predicted: naive, unchecked, colluding always; optimistic never; gradual exactly when its one guessed bit is right",
       "failureMessages": [
-        "AssertionError: colluding-ttp 1: expected false to be true // Object.is equality\n    at /tmp/fair-exchange-challenge-mutations-HV5DRm/src/challenge/fx-game.test.ts:28:88\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/crypto-lab-fair-exchange/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        "AssertionError: colluding-ttp 1: expected false to be true // Object.is equality\n    at /tmp/fair-exchange-challenge-mutations-fEW6mT/src/challenge/fx-game.test.ts:28:88\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/crypto-lab-fair-exchange/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
       ],
       "otherFailures": [
         "shared browser/Python fixtures cases.json: real games, every oracle call and reply, and the outcome"
@@ -114,12 +114,12 @@
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "challenge-kit-BJDXpaoh.js index-DRw8s6QY.js noble-BT3OUwbe.js optimisticPanel-4eEqzzZq.js pairing-Bql-4B2b.js runtime-BIgedrjH.js student-challenge-DeqKq9ts.js ttpPanel-DYf43c_3.js",
-        "sha256": "7a9d2ab78d714484fd688e4694932e5d270eafcedaef4246cd85830b3f8f71e5"
+        "file": "challenge-kit-BJDXpaoh.js index-pBgc4UOn.js noble-BT3OUwbe.js optimisticPanel-B8YJ0Y6k.js pairing-COPwSiqy.js runtime-BIgedrjH.js student-challenge-CLjvmpaW.js ttpPanel-By8pxBZs.js",
+        "sha256": "c6e3b436a737c1a239b360b980cdeacf4ac895e0a3e0ecc51fda860500e1ef28"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
-        "src/challenge/fx-game.ts": "316a812e345d173b41a80d95f4ba707f185a5f330b9060f28cdad9b9329724b4"
+        "src/challenge/fx-game.ts": "2e3fa2800056df96e749d1e3c5f535652354838c2b630d3d8ccd3e5a7cd3889d"
       },
       "killed": true
     },
@@ -127,7 +127,7 @@
       "name": "Alice never resolves",
       "owner": "the Challenge game the worked program wins exactly as predicted: naive, unchecked, colluding always; optimistic never; gradual exactly when its one guessed bit is right",
       "failureMessages": [
-        "AssertionError: expected true to be false // Object.is equality\n    at /tmp/fair-exchange-challenge-mutations-HV5DRm/src/challenge/fx-game.test.ts:30:82\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/crypto-lab-fair-exchange/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        "AssertionError: expected true to be false // Object.is equality\n    at /tmp/fair-exchange-challenge-mutations-fEW6mT/src/challenge/fx-game.test.ts:30:82\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/crypto-lab-fair-exchange/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
       ],
       "otherFailures": [
         "shared browser/Python fixtures cases.json: real games, every oracle call and reply, and the outcome"
@@ -135,12 +135,12 @@
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "challenge-kit-BJDXpaoh.js index-DcFRbGOl.js noble-BT3OUwbe.js optimisticPanel-CnoRprNe.js pairing-Bql-4B2b.js runtime-BIgedrjH.js student-challenge-BTKI7Q04.js ttpPanel-vGL036lr.js",
-        "sha256": "c38587db7cc47f8503263e4c2eff1bace599ed5cde68c083a77fd9969e47f3ec"
+        "file": "challenge-kit-BJDXpaoh.js index-BfaPO_gm.js noble-BT3OUwbe.js optimisticPanel-i637p-8O.js pairing-COPwSiqy.js runtime-BIgedrjH.js student-challenge-CgTREN04.js ttpPanel-B2hFj9yH.js",
+        "sha256": "b11cb6dc41e44e07680bf8270d6ea2b657fa7b1fced5c635c6ccd25c9ecad821"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
-        "src/challenge/fx-game.ts": "a2403a36030197d3f54ae6c7cf47271aa990f13da28b27c2b892a81e1463e114"
+        "src/challenge/fx-game.ts": "6d8c6cf2efaf4f3d8a27c5fe85c5fd953f78412197ed154c4bc5cdf86ff86f63"
       },
       "killed": true
     },
@@ -148,18 +148,18 @@
       "name": "Alice signs before checking Bob’s escrow",
       "owner": "the Challenge game fail closed: a wrong bit against a commitment stops Alice; misuse of any oracle or a malformed answer ends the game",
       "failureMessages": [
-        "AssertionError: expected { Object (aliceSignature) } to match object { aborted: true, statement: 'aborted' }\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///home/claude/crypto-lab-fair-exchange/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1767:10)\n    at Proxy.<anonymous> (file:///home/claude/crypto-lab-fair-exchange/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1659:14)\n    at Proxy.methodWrapper (file:///home/claude/crypto-lab-fair-exchange/node_modules/chai/index.js:1737:25)\n    at /tmp/fair-exchange-challenge-mutations-HV5DRm/src/challenge/fx-game.test."
+        "AssertionError: expected { Object (aliceSignature) } to match object { aborted: true, statement: 'aborted' }\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///home/claude/crypto-lab-fair-exchange/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1767:10)\n    at Proxy.<anonymous> (file:///home/claude/crypto-lab-fair-exchange/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1659:14)\n    at Proxy.methodWrapper (file:///home/claude/crypto-lab-fair-exchange/node_modules/chai/index.js:1737:25)\n    at /tmp/fair-exchange-challenge-mutations-fEW6mT/src/challenge/fx-game.test."
       ],
       "otherFailures": [],
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "challenge-kit-BJDXpaoh.js index-Cz7hfNbk.js noble-BT3OUwbe.js optimisticPanel-8T-Lv2MC.js pairing-Bql-4B2b.js runtime-BIgedrjH.js student-challenge-C_INwydr.js ttpPanel-DLemrRSe.js",
-        "sha256": "2e3509e43b55fa69ae6e31656787a03c462221517a3f9cb629c1de3dcd3da85c"
+        "file": "challenge-kit-BJDXpaoh.js index-CfdMG5sV.js noble-BT3OUwbe.js optimisticPanel-CuXFO8b_.js pairing-COPwSiqy.js runtime-BIgedrjH.js student-challenge-B8a0gjnp.js ttpPanel-BCtxF88j.js",
+        "sha256": "f0c4c582cef4777b5be7baabdfbf6fec8534422f0a8804a7513c06dd777dbcc9"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
-        "src/challenge/fx-game.ts": "1561855321b2935ecb7d2a606266ba25fb5496f218da050391106aa5c8783848"
+        "src/challenge/fx-game.ts": "61d6d505cbef0b5c2c2a9797ebcb703127f852f6c4a60b80b1fd90efb9d6d4d2"
       },
       "killed": true
     },
@@ -167,18 +167,18 @@
       "name": "forgotten sticky failure",
       "owner": "the Challenge game fail closed: a wrong bit against a commitment stops Alice; misuse of any oracle or a malformed answer ends the game",
       "failureMessages": [
-        "Error: promise resolved \"{ aliceSignature: '8b48206149bdd5e73…' }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/crypto-lab-fair-exchange/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2181:33)\n    at _Assertion.propertyGetter (file:///home/claude/crypto-lab-fair-exchange/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/crypto-lab-fair-exchange/node_modules/chai/index.js:1696:22)\n    at /tmp/fair-exchange-challenge-mutations-HV5DRm/src/challenge/fx-game.test.ts:69:40\n    at process.p"
+        "Error: promise resolved \"{ aliceSignature: '8b48206149bdd5e73…' }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/crypto-lab-fair-exchange/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2181:33)\n    at _Assertion.propertyGetter (file:///home/claude/crypto-lab-fair-exchange/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/crypto-lab-fair-exchange/node_modules/chai/index.js:1696:22)\n    at /tmp/fair-exchange-challenge-mutations-fEW6mT/src/challenge/fx-game.test.ts:69:40\n    at process.p"
       ],
       "otherFailures": [],
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "challenge-kit-BJDXpaoh.js index-ClaZwNRs.js noble-BT3OUwbe.js optimisticPanel-1wUEE8VS.js pairing-Bql-4B2b.js runtime-BIgedrjH.js student-challenge-Cp5TqvGG.js ttpPanel-BmlylxEJ.js",
-        "sha256": "269efa21a683214b70356600d84fb05046954f4dbb98b0680bfce421513a99a8"
+        "file": "challenge-kit-BJDXpaoh.js index-xPKbEwxe.js noble-BT3OUwbe.js optimisticPanel-BlE_YyFp.js pairing-COPwSiqy.js runtime-BIgedrjH.js student-challenge-zDa-lGnz.js ttpPanel-pvt-JaYX.js",
+        "sha256": "16686ac7cefee9329be042a76859df5aec75ed157bc2d070bc7cda9cceb1b8da"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
-        "src/challenge/fx-game.ts": "ccefd3f801e91d3e0fbd83d0c0f2c8953ab78f99c2dba2e41113a95d40aed021"
+        "src/challenge/fx-game.ts": "e573e37155b73a472a27b4812fad1d0b363594930e9e37f107ba8b1cb6bbcb45"
       },
       "killed": true
     },
@@ -186,18 +186,18 @@
       "name": "a fifth act allowed",
       "owner": "the Challenge game fail closed: a wrong bit against a commitment stops Alice; misuse of any oracle or a malformed answer ends the game",
       "failureMessages": [
-        "Error: promise resolved \"{ delivered: true }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/crypto-lab-fair-exchange/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2181:33)\n    at _Assertion.propertyGetter (file:///home/claude/crypto-lab-fair-exchange/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/crypto-lab-fair-exchange/node_modules/chai/index.js:1696:22)\n    at /tmp/fair-exchange-challenge-mutations-HV5DRm/src/challenge/fx-game.test.ts:75:43\n    at process.processTicksAndRejecti"
+        "Error: promise resolved \"{ delivered: true }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/crypto-lab-fair-exchange/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2181:33)\n    at _Assertion.propertyGetter (file:///home/claude/crypto-lab-fair-exchange/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/crypto-lab-fair-exchange/node_modules/chai/index.js:1696:22)\n    at /tmp/fair-exchange-challenge-mutations-fEW6mT/src/challenge/fx-game.test.ts:75:43\n    at process.processTicksAndRejecti"
       ],
       "otherFailures": [],
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "challenge-kit-BJDXpaoh.js index-B1E9tecZ.js noble-BT3OUwbe.js optimisticPanel-DAQqHyFf.js pairing-Bql-4B2b.js runtime-BIgedrjH.js student-challenge-BJ08mcdu.js ttpPanel-dErx3LLo.js",
-        "sha256": "91497df237c41cfc1bd950d5f3739949fe85a25549ad8f4026e508d8e806ec3d"
+        "file": "challenge-kit-BJDXpaoh.js index-DFjZ1b6-.js noble-BT3OUwbe.js optimisticPanel-Cxm4ILWc.js pairing-COPwSiqy.js runtime-BIgedrjH.js student-challenge-CPQyHapk.js ttpPanel-BtnfdeN4.js",
+        "sha256": "dec211fca39c3a31398bdb1415623b48067a41be855c4bbbfc3e776d1f0ab8ba"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
-        "src/challenge/fx-game.ts": "8bde624a8f0f24d04df399ed710e7755067e3bf809cae08addef3f215d56d81c"
+        "src/challenge/fx-game.ts": "fad2c35cd934f2455812c8cb2bbfde558e2ad4c98f8eac8273f85bcbc53d2986"
       },
       "killed": true
     },
@@ -205,18 +205,18 @@
       "name": "any key answer accepted",
       "owner": "the Challenge game fail closed: a wrong bit against a commitment stops Alice; misuse of any oracle or a malformed answer ends the game",
       "failureMessages": [
-        "AssertionError: expected [Function] to throw an error\n    at Proxy.<anonymous> (file:///home/claude/crypto-lab-fair-exchange/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2004:114)\n    at Proxy.<anonymous> (file:///home/claude/crypto-lab-fair-exchange/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1659:14)\n    at Proxy.methodWrapper (file:///home/claude/crypto-lab-fair-exchange/node_modules/chai/index.js:1737:25)\n    at /tmp/fair-exchange-challenge-mutations-HV5DRm/src/challenge/fx-game.test.ts:87:50\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    "
+        "AssertionError: expected [Function] to throw an error\n    at Proxy.<anonymous> (file:///home/claude/crypto-lab-fair-exchange/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2004:114)\n    at Proxy.<anonymous> (file:///home/claude/crypto-lab-fair-exchange/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1659:14)\n    at Proxy.methodWrapper (file:///home/claude/crypto-lab-fair-exchange/node_modules/chai/index.js:1737:25)\n    at /tmp/fair-exchange-challenge-mutations-fEW6mT/src/challenge/fx-game.test.ts:87:50\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    "
       ],
       "otherFailures": [],
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "challenge-kit-BJDXpaoh.js index-BR9hGqHF.js noble-BT3OUwbe.js optimisticPanel-E6EZWzgN.js pairing-Bql-4B2b.js runtime-BIgedrjH.js student-challenge-z2waLVhw.js ttpPanel-D4b1HDBU.js",
-        "sha256": "ac473e9e8da57e518b14bb8ffa7534327a255a608a4d1b757bcd1d003e291233"
+        "file": "challenge-kit-BJDXpaoh.js index-CqCZKCsN.js noble-BT3OUwbe.js optimisticPanel-CUDwbbMc.js pairing-COPwSiqy.js runtime-BIgedrjH.js student-challenge-D81SMTut.js ttpPanel-BRyQ7gBU.js",
+        "sha256": "f02f3414ea4615cc83f0cf85650af74e42df643714413e352032aeb03992a601"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
-        "src/challenge/fx-game.ts": "09435c53ade18145d8eb652176b9070984c0756f01c26b7dc2f509b1cc9b5340"
+        "src/challenge/fx-game.ts": "35a0152d64bd734538318aff5d9e2b786037d27ad9e0206843904fc82414f75b"
       },
       "killed": true
     },
@@ -224,18 +224,18 @@
       "name": "a second send accepted",
       "owner": "the Challenge game fail closed: a wrong bit against a commitment stops Alice; misuse of any oracle or a malformed answer ends the game",
       "failureMessages": [
-        "Error: promise resolved \"{ accepted: true }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/crypto-lab-fair-exchange/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2181:33)\n    at _Assertion.propertyGetter (file:///home/claude/crypto-lab-fair-exchange/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/crypto-lab-fair-exchange/node_modules/chai/index.js:1696:22)\n    at /tmp/fair-exchange-challenge-mutations-HV5DRm/src/challenge/fx-game.test.ts:80:44\n    at process.processTicksAndRejectio"
+        "Error: promise resolved \"{ accepted: true }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/crypto-lab-fair-exchange/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2181:33)\n    at _Assertion.propertyGetter (file:///home/claude/crypto-lab-fair-exchange/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/crypto-lab-fair-exchange/node_modules/chai/index.js:1696:22)\n    at /tmp/fair-exchange-challenge-mutations-fEW6mT/src/challenge/fx-game.test.ts:80:44\n    at process.processTicksAndRejectio"
       ],
       "otherFailures": [],
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "challenge-kit-BJDXpaoh.js index-BIGQH3ZM.js noble-BT3OUwbe.js optimisticPanel-CCgdlea_.js pairing-Bql-4B2b.js runtime-BIgedrjH.js student-challenge-BmOZXmys.js ttpPanel-2a3Md6CC.js",
-        "sha256": "0529d4f21d8758b3d9656699ac93d729123c192f9b71cdf6cc3202870ac042c8"
+        "file": "challenge-kit-BJDXpaoh.js index-zlAw-MHS.js noble-BT3OUwbe.js optimisticPanel-CxDR5qos.js pairing-COPwSiqy.js runtime-BIgedrjH.js student-challenge-De4GvEaR.js ttpPanel-DLAzHFPV.js",
+        "sha256": "c6ad404d5f93af60d29633cebe0462758bba00e89ccc38e2ffc4e07c53eef9b1"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
-        "src/challenge/fx-game.ts": "0975097cecf1ab47698c7f8a5ba33426d433cea803c878ffd72e5d28fe285a7e"
+        "src/challenge/fx-game.ts": "1ab259b76d5f6d884abd64ff82ca9f5299f4490a80e373c04fb9729af947c483"
       },
       "killed": true
     },
@@ -243,7 +243,7 @@
       "name": "stream counter stuck",
       "owner": "the Challenge game the stream is SHA-256(label ‖ 0x00 ‖ seed ‖ j) blocks, recomputed with node:crypto",
       "failureMessages": [
-        "AssertionError: expected '2787bda8e62ecc6673a0f1cdfe964d78e6c03…' to be '2787bda8e62ecc6673a0f1cdfe964d78e6c03…' // Object.is equality\n    at /tmp/fair-exchange-challenge-mutations-HV5DRm/src/challenge/fx-game.test.ts:20:41\n    at file:///home/claude/crypto-lab-fair-exchange/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:1695:35\n    at file:///home/claude/crypto-lab-fair-exchange/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:26\n    at file:///home/claude/crypto-lab-fair-exchange/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3402:20\n    at new Promise (<anonymous>)\n    at runWithCance"
+        "AssertionError: expected '2787bda8e62ecc6673a0f1cdfe964d78e6c03…' to be '2787bda8e62ecc6673a0f1cdfe964d78e6c03…' // Object.is equality\n    at /tmp/fair-exchange-challenge-mutations-fEW6mT/src/challenge/fx-game.test.ts:20:41\n    at file:///home/claude/crypto-lab-fair-exchange/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:1695:35\n    at file:///home/claude/crypto-lab-fair-exchange/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:26\n    at file:///home/claude/crypto-lab-fair-exchange/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3402:20\n    at new Promise (<anonymous>)\n    at runWithCance"
       ],
       "otherFailures": [
         "shared browser/Python fixtures cases.json: real games, every oracle call and reply, and the outcome"
@@ -251,12 +251,12 @@
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "challenge-kit-BJDXpaoh.js index-CHmRR0Yp.js noble-BT3OUwbe.js optimisticPanel-DjpYUqbe.js pairing-Bql-4B2b.js runtime-BIgedrjH.js student-challenge-DU7zUj-M.js ttpPanel-BrkQb0E6.js",
-        "sha256": "42a5a776c120504c982510f313697181b919770d82b4fbf289549b94bd804e14"
+        "file": "challenge-kit-BJDXpaoh.js index-BDTdXMP2.js noble-BT3OUwbe.js optimisticPanel-yNzoDyoG.js pairing-COPwSiqy.js runtime-BIgedrjH.js student-challenge-CumWHj8K.js ttpPanel-ChDw46Hl.js",
+        "sha256": "d6cc074d847af27ba0e40d8ffe79c5af5aa544b7c3c62b97f501715ccb38687a"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
-        "src/challenge/fx-game.ts": "e16331f7e1c487cfc40005d141b1dbb1bd27e61eed2bdd5f1e5bae4e36af9c13"
+        "src/challenge/fx-game.ts": "37436d1c6f0dbdf83c0f20147b49121e92bab7c1b4610bad4dd0ee33f633beea"
       },
       "killed": true
     },
@@ -264,26 +264,26 @@
       "name": "secrets not from crypto randomness",
       "owner": "the Challenge game draws exactly 32 random bytes per game and refuses a bad random source",
       "failureMessages": [
-        "AssertionError: expected [ 33 ] to deeply equal [ 32 ]\n    at /tmp/fair-exchange-challenge-mutations-HV5DRm/src/challenge/fx-game.test.ts:94:19\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)"
+        "AssertionError: expected [ 33 ] to deeply equal [ 32 ]\n    at /tmp/fair-exchange-challenge-mutations-fEW6mT/src/challenge/fx-game.test.ts:94:19\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)"
       ],
       "otherFailures": [],
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "challenge-kit-BJDXpaoh.js index-62lfuxCW.js noble-BT3OUwbe.js optimisticPanel-D4phB68g.js pairing-Bql-4B2b.js runtime-BIgedrjH.js student-challenge-DE_vGRD4.js ttpPanel-CGrKRLQx.js",
-        "sha256": "bc03e04b6b206f9406e079ba81ece19d701244abebbc9417d60fc43b64ac8ee5"
+        "file": "challenge-kit-BJDXpaoh.js index-Gfw8Mxr5.js noble-BT3OUwbe.js optimisticPanel-CnF6vhzE.js pairing-COPwSiqy.js runtime-BIgedrjH.js student-challenge-3TpGIJFg.js ttpPanel-_x6Kk8X8.js",
+        "sha256": "21d5efd48e7c6b8766bd10c07f73ec05177634ea6070cdebc0243b5cbb5ebc20"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
-        "src/challenge/fx-game.ts": "028529ba8aa3226d6a355742096465ed6bf8ac7df5a9c7d7cbed1a1e1ed79ae9"
+        "src/challenge/fx-game.ts": "9cff4556044419ddc91c89e9f331e19c9cd1374858d7596b41e0ae17193ecf82"
       },
       "killed": true
     }
   ],
   "restoredPassed": 8,
   "restoredBundle": {
-    "file": "challenge-kit-BJDXpaoh.js index-BTRQx9oP.js noble-BT3OUwbe.js optimisticPanel-Bk4j0hwu.js pairing-Bql-4B2b.js runtime-BIgedrjH.js student-challenge-iLuGWYsw.js ttpPanel-DH2Of_Bk.js",
-    "sha256": "7215dd25764079791f1afc5399cab4b71a3aa3aeb5459a51fb936f5c9059b7ea"
+    "file": "challenge-kit-BJDXpaoh.js index-z-kWYh7s.js noble-BT3OUwbe.js optimisticPanel-CdqH5vVv.js pairing-COPwSiqy.js runtime-BIgedrjH.js student-challenge-CTs7Auv4.js ttpPanel-BeKK0hOu.js",
+    "sha256": "18025e9970e33b9b12f9867d3b2bd77c65eeb1ba827156b30a4025704117972a"
   },
   "restored": true,
   "allKilled": true
