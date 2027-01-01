@@ -1,0 +1,218 @@
+{
+  "ranAt": "2027-01-01T03:56:06.451Z",
+  "baselineBundle": "0b6eedd5207dfd1bffbb1346df356304",
+  "restoredBundleMatches": true,
+  "killed": 19,
+  "total": 19,
+  "records": [
+    {
+      "id": "M01",
+      "what": "VES verification drops the e(μ, v′) factor: no honest escrow verifies",
+      "file": "src/fx/bls.ts",
+      "owner": "npx vitest run -t \"VESigVerify accepts; Adjudicate returns exactly\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "FAIL  src/fx/bls.test.ts > BLS signatures and the BGLS verifiably encrypted signature (§4.4) > VESigVerify accepts; Adjudicate returns exactly σ = H(M)^x; μ is g1^r and ω − σ is (v′₁)^r (recomputed from r)"
+    },
+    {
+      "id": "M02",
+      "what": "the TTP adjudicates without checking the escrow first",
+      "file": "src/fx/bls.ts",
+      "owner": "npx vitest run -t \"fail closed: a VES under the wrong key\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "FAIL  src/fx/bls.test.ts > BLS signatures and the BGLS verifiably encrypted signature (§4.4) > fail closed: a VES under the wrong key, message or adjudicator, a tampered μ, or malformed bytes is rejected and never adjudicated"
+    },
+    {
+      "id": "M03",
+      "what": "μ is not g1^r for the r in ω: the escrow no longer opens",
+      "file": "src/fx/bls.ts",
+      "owner": "npx vitest run -t \"VESigVerify accepts; Adjudicate returns exactly\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "FAIL  src/fx/bls.test.ts > BLS signatures and the BGLS verifiably encrypted signature (§4.4) > VESigVerify accepts; Adjudicate returns exactly σ = H(M)^x; μ is g1^r and ω − σ is (v′₁)^r (recomputed from r)"
+    },
+    {
+      "id": "M04",
+      "what": "an abort no longer blocks a later resolve (shown on the page)",
+      "file": "src/fx/optimistic.ts",
+      "owner": "npx playwright test --project=claims --retries=0 -g \"optimistic exchange, Alice resolves\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:136:3 › displayed claims › optimistic exchange, Alice resolves: the signature she gets verifies as Bob’s; the race “abort first” leaves both empty-handed (1.0m)"
+    },
+    {
+      "id": "M05",
+      "what": "a resolve keeps no deposit: a later abort hands Alice nothing",
+      "file": "src/fx/optimistic.ts",
+      "owner": "npx vitest run -t \"resolve then abort: Bob resolves first\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "FAIL  src/fx/protocols.test.ts > exhibits 03 and 04 — optimistic exchange with BGLS escrows > resolve then abort: Bob resolves first, so Alice’s abort hands her Bob’s deposited signature (resolve turns abort into a hand-over)"
+    },
+    {
+      "id": "M06",
+      "what": "the honest TTP lets an abort override an earlier resolve",
+      "file": "src/fx/optimistic.ts",
+      "owner": "npx vitest run -t \"resolve then abort: Bob resolves first\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "FAIL  src/fx/protocols.test.ts > exhibits 03 and 04 — optimistic exchange with BGLS escrows > resolve then abort: Bob resolves first, so Alice’s abort hands her Bob’s deposited signature (resolve turns abort into a hand-over)"
+    },
+    {
+      "id": "M07",
+      "what": "the TTP stops counting resolve requests (shown on the page)",
+      "file": "src/fx/optimistic.ts",
+      "owner": "npx playwright test --project=claims --retries=0 -g \"optimistic exchange, Alice resolves\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:136:3 › displayed claims › optimistic exchange, Alice resolves: the signature she gets verifies as Bob’s; the race “abort first” leaves both empty-handed (1.5s)"
+    },
+    {
+      "id": "M08",
+      "what": "the deadline is enforced five ticks late: the offline fixture turns fair",
+      "file": "src/fx/optimistic.ts",
+      "owner": "npx playwright test --project=claims --retries=0 -g \"NEGATIVE CLAIM \\\\(§4\\\\.1d\\\\): the TTP unreachable past the deadline\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:155:3 › displayed claims › NEGATIVE CLAIM (§4.1d): the TTP unreachable past the deadline — every check green, Bob holds Alice’s signature, Alice holds nothing (1.0m)"
+    },
+    {
+      "id": "M09",
+      "what": "the colluding TTP checks Bob’s deposit after all: fixture (b) turns fair",
+      "file": "src/fx/optimistic.ts",
+      "owner": "npx playwright test --project=claims --retries=0 -g \"NEGATIVE CLAIM \\\\(§4\\\\.1d\\\\), fixture \\\\(b\\\\)\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:183:3 › displayed claims › NEGATIVE CLAIM (§4.1d), fixture (b): a TTP colluding with Bob — every check green, and the same limitation on screen (1.0m)"
+    },
+    {
+      "id": "M10",
+      "what": "the TTP skips the proof-of-possession registration check",
+      "file": "src/fx/optimistic.ts",
+      "owner": "npx vitest run -t \"fail closed: the TTP refuses a resolve when a key lacks\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "FAIL  src/fx/protocols.test.ts > exhibits 03 and 04 — optimistic exchange with BGLS escrows > fail closed: the TTP refuses a resolve when a key lacks a valid proof of possession, and an abort not signed by Alice"
+    },
+    {
+      "id": "M11",
+      "what": "the TTP accepts an abort request signed by anyone",
+      "file": "src/fx/optimistic.ts",
+      "owner": "npx vitest run -t \"fail closed: the TTP refuses a resolve when a key lacks\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "FAIL  src/fx/protocols.test.ts > exhibits 03 and 04 — optimistic exchange with BGLS escrows > fail closed: the TTP refuses a resolve when a key lacks a valid proof of possession, and an abort not signed by Alice"
+    },
+    {
+      "id": "M12",
+      "what": "Alice skips the commitment check on Bob’s bits",
+      "file": "src/fx/gradual.ts",
+      "owner": "npx playwright test --project=claims --retries=0 -g \"gradual release fails closed\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:103:3 › displayed claims › gradual release fails closed: a false bit against a commitment stops Alice; without commitments false bits pass and she holds none of Bob’s (30.6s)"
+    },
+    {
+      "id": "M13",
+      "what": "Bob stops one bit later than chosen: no lead (shown on the page)",
+      "file": "src/fx/gradual.ts",
+      "owner": "npx playwright test --project=claims --retries=0 -g \"gradual release: check tags, key streams and signatures\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:77:3 › displayed claims › gradual release: check tags, key streams and signatures recomputed with node:crypto; the lead is one bit and the work exactly doubles (573ms)"
+    },
+    {
+      "id": "M14",
+      "what": "the key stream is derived from the wrong key",
+      "file": "src/fx/gradual.ts",
+      "owner": "npx playwright test --project=claims --retries=0 -g \"gradual release: check tags, key streams and signatures\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:77:3 › displayed claims › gradual release: check tags, key streams and signatures recomputed with node:crypto; the lead is one bit and the work exactly doubles (563ms)"
+    },
+    {
+      "id": "M15",
+      "what": "Ed25519 verification replaced by a length check",
+      "file": "src/fx/ed25519.ts",
+      "owner": "npx vitest run -t \"fail closed: a flipped bit in the message\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "FAIL  src/fx/ed25519.test.ts > Ed25519 known answers (RFC 8032 §7.1) > fail closed: a flipped bit in the message, signature or key, and malformed lengths, are \"not valid\""
+    },
+    {
+      "id": "M16",
+      "what": "Bob signs the naive swap with Alice’s key",
+      "file": "src/fx/naive.ts",
+      "owner": "npx playwright test --project=claims --retries=0 -g \"who goes first: both signatures re-verified\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:49:3 › displayed claims › who goes first: both signatures re-verified with node:crypto; the walk-away ends unfair, sending back ends fair (5.5s)"
+    },
+    {
+      "id": "M17",
+      "what": "negative-claim statement removed from the fixture (§4.1d bite, assertion 3)",
+      "file": "src/ui/ttpPanel.ts",
+      "owner": "npx playwright test --project=claims --retries=0 -g \"NEGATIVE CLAIM \\\\(§4\\\\.1d\\\\): the TTP unreachable past the deadline\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:155:3 › displayed claims › NEGATIVE CLAIM (§4.1d): the TTP unreachable past the deadline — every check green, Bob holds Alice’s signature, Alice holds nothing (6.2s)"
+    },
+    {
+      "id": "M18",
+      "what": "a check inside the fixture not enforced: the TTP key check (§4.1d bite, assertion 2)",
+      "file": "src/fx/optimistic.ts",
+      "owner": "npx playwright test --project=claims --retries=0 -g \"NEGATIVE CLAIM \\\\(§4\\\\.1d\\\\): the TTP unreachable past the deadline\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:155:3 › displayed claims › NEGATIVE CLAIM (§4.1d): the TTP unreachable past the deadline — every check green, Bob holds Alice’s signature, Alice holds nothing (1.0m)"
+    },
+    {
+      "id": "M19",
+      "what": "gate bite: muted text token darkened below 4.5:1",
+      "file": "src/style.css",
+      "owner": "npx playwright test --project=a11y --retries=0 -g \"dark theme$\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "✘  1 [a11y] › e2e/a11y.spec.ts:24:3 › no WCAG A/AA violations in dark theme (1.5s)"
+    }
+  ]
+}

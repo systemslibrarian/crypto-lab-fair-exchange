@@ -29,4 +29,4 @@ No change to the escrow could stop either: the protocol's fairness is the TTP's 
 
 ## Mutations
 
-`scripts/mutate.mjs`: see `mutations/observed.json`. `mutations/check-student-challenge.mjs`: see `docs/evidence/student-challenge-mutations.json`. Counts are in the README's Build & Verify section.
+`scripts/mutate.mjs`: 19 of 19 killed (`mutations/observed.json`). `mutations/check-student-challenge.mjs`: 13 of 13 killed (`docs/evidence/student-challenge-mutations.json`).
