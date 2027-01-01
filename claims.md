@@ -1,0 +1,32 @@
+# Claims and their evidence — Fair Exchange
+
+Every claim the page makes, how it is produced, the test that pins it, the source, and how far it can be read.
+
+| Claim | Execution mode | Evidence (test name) | Source | Interpretation limit |
+|---|---|---|---|---|
+| Ed25519 signs and verifies as RFC 8032 specifies; the lab's signatures verify under node:crypto; a flipped bit or wrong length is "not valid" | computed (@noble/curves) | unit `the five RFC 8032 Ed25519 vectors…`, `fail closed: a flipped bit…`, `the lab’s own signatures verify under node:crypto…` | RFC 8032 §7.1 | — |
+| Hash-to-curve BLS12381G1_XMD:SHA-256_SSWU_RO_ gives RFC 9380's points for all five messages, the longest 517 bytes; the pairing is bilinear | computed | unit `all five BLS12381G1_XMD:SHA-256_SSWU_RO_ vectors…`, `the pairing is bilinear…` | RFC 9380 App. J.9.1 | — |
+| A BGLS escrow verifies by e(ω, g2) = e(H(M), v)·e(μ, v′); adjudication returns exactly σ = H(M)^x; a wrong key, message, adjudicator or tampered μ is refused and never adjudicated; ω alone is not a signature | computed | unit `VESigVerify accepts; Adjudicate returns exactly…`, `fail closed: a VES under the wrong key…`, `without the adjudicator key…`; claims `optimistic exchange, honest path…` (pairings written in the test) | Boneh, Gentry, Lynn, Shacham 2003 §4.4 | Type-3 adaptation: the adjudicator publishes its key in G1 and G2 and parties check they agree |
+| In the naive swap, whoever sends second and walks away ends holding a valid signature while the first holds nothing | computed | unit `whoever sends second and walks away…`; claims `who goes first: both signatures re-verified with node:crypto…` | Even, Goldreich, Lempel 1983 §1 (reporting Even and Yacobi) | The impossibility is stated as EGL report it, for deterministic protocols without a third party |
+| Gradual release: stopping after k of Alice's bits leaves Bob missing n − k and Alice n − k + 1; worst-case search 2^(n−k) against 2^(n−k+1) | computed | unit `stopping after k of Alice’s bits…`; claims `gradual release: check tags, key streams and signatures recomputed with node:crypto…` | EGL 1983 §4 step (4), §5 | One key per party and a commitment per bit stand in for EGL's many keys and oblivious transfer; 24-bit keys are a teaching size |
+| With commitments a false bit stops Alice at once; without them she accepts false bits and her search finds nothing | computed | unit `fail closed: with commitments on…`; claims `gradual release fails closed…` | EGL 1983 §4 (precautions) | — |
+| Optimistic exchange, honest path: four flows, both hold the other's signature, the TTP receives 0 messages | computed | unit `honest path: four flows…`; claims `optimistic exchange, honest path…` | Asokan, Shoup, Waidner 2000 §2.3 | A simulated clock, no network |
+| Alice's resolve extracts σ_B byte-identical to the one Bob would have sent; abort blocks a later resolve; a resolve turns a later abort into a hand-over; junk deposits, unsigned aborts and keys without proof of possession are refused; the honest TTP refuses requests after the deadline | computed | unit `Bob withholds σ_B…`, `Alice aborts before VES_B…`, `resolve then abort…`, `fail closed: a bad VES_B…`, `fail closed: the TTP refuses a resolve when a key lacks…`, `the honest TTP refuses every request after the deadline`; claims `optimistic exchange, Alice resolves…` | ASW 2000 §2.3, §10; BGLS 2003 §4.4 | — |
+| Not abuse-free: an outsider verifies VES_A | computed | unit `not abuse-free…`; claims `optimistic exchange, honest path…` | BGLS 2003 §4; Garay, Jakobsson, MacKenzie 1999 §2 | — |
+| Exhibit 04's grid: unfair with every check green exactly for (withhold, TTP offline) and (junk deposit, colluding TTP); a colluding TTP that claims an abort Alice never made is caught by her own record | computed | unit `exhibit 04 grid…`, `a colluding TTP that lies to Alice…` | ASW 2000 §2.2 | — |
+| Challenge: the worked program wins naive, gradual-unchecked and colluding-ttp always, optimistic never, and gradual exactly when its guessed bit is right; the control never wins; the kit replays ten of the page's games | computed | unit `the worked program wins exactly as predicted…`, `the control (honest play) never wins…`, fixtures; Python `test_shared_browser_python_fixtures`, `test_worked_program_wins_exactly_as_predicted`, `test_honest_ttp_never_lets_bob_keep_alices_signature_alone`; claims `the worked Python program wins exactly as predicted…` | EGL 1983; ASW 2000; BGLS 2003 | The kit's optimistic exercises use stand-in tokens for BLS values |
+| Negative claim | computed | claims `NEGATIVE CLAIM (§4.1d): the TTP unreachable past the deadline…`, `NEGATIVE CLAIM (§4.1d), fixture (b)…` | ASW 2000 §2.2 | See below |
+
+## Negative claim
+
+> The optimistic protocol on this page is fair only if the TTP is honest and reachable before the deadline. When Alice cannot reach it in time, or it sides with Bob, every check passes and Bob ends with Alice's signature while Alice has nothing.
+
+Fixture (a), exhibit 04 (the tab's default and the "Fixture (a)" button): the TTP is unreachable from tick 4 until after the deadline (tick 10). Alice sends VES_A, Bob sends VES_B, Alice sends σ_A, Bob withholds σ_B. Alice's resolve at tick 6 does not arrive; her retry at tick 11 is refused because the record is closed. Checks: the TTP's two keys agree ✓, both keys carry a valid proof of possession ✓, Bob's pairing check of VES_A ✓, Alice's of VES_B ✓, Bob's verification of σ_A ✓, the TTP's refusal is signed by the TTP ✓, it agrees with Alice's own record ✓ — **EVERY CHECK PASSED — AND ONLY BOB HOLDS A SIGNATURE**. The claims suite re-verifies Bob's holding as Alice's signature with pairings written in the test.
+
+Fixture (b): the TTP colludes with Bob. Bob presents VES_A with a junk deposit; the TTP checks the escrow (a real, passing check) and extracts σ_A for him without keeping the deposit. Alice, who never receives VES_B, aborts and gets a correctly signed abort token. Every check passes; Bob holds σ_A; Alice holds nothing.
+
+No change to the escrow could stop either: the protocol's fairness is the TTP's to give. The known remedies are outside this protocol — TTPs whose cheating can be proven, several TTPs with threshold adjudication, and dispute windows with guaranteed service.
+
+## Mutations
+
+`scripts/mutate.mjs`: see `mutations/observed.json`. `mutations/check-student-challenge.mjs`: see `docs/evidence/student-challenge-mutations.json`. Counts are in the README's Build & Verify section.

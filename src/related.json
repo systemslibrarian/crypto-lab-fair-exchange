@@ -1,0 +1,8 @@
+[
+  {"id": "adaptor-gate", "title": "Adaptor Gate"},
+  {"id": "commit-gate", "title": "Commit Gate"},
+  {"id": "ot-gate", "title": "OT Gate"},
+  {"id": "pairing-gate", "title": "Pairing Gate"},
+  {"id": "byzantine-broadcast", "title": "Byzantine Broadcast"},
+  {"id": "time-lock-puzzle", "title": "Time-Lock Puzzle"}
+]

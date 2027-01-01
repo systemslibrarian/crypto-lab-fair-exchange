@@ -1,0 +1,50 @@
+[
+  {
+    "label": "Signing contracts",
+    "citation": "S. Even, O. Goldreich and A. Lempel, “A Randomized Protocol for Signing Contracts,” Advances in Cryptology: Proceedings of Crypto 82, Springer, 1983, pp. 205–210.",
+    "doi": "10.1007/978-1-4757-0602-4_19",
+    "catalogId": "CL29763",
+    "checkedUtc": "2026-12-31",
+    "note": "Who goes first?: Reports the result of Even and Yacobi: without the participation of a third party, no deterministic protocol can ensure that one party cannot obtain the other’s signature without yielding its own. The naive swap is the simplest case of it. Gradual release: Step 4 of the protocol releases the keys bit by bit, alternately; the analysis notes that a party who stops then is ahead by at most one bit per key. The paper adds oblivious transfer and many keys so that cheating is caught with high probability — the page uses one key and a commitment per bit instead. Challenge: The gradual exercises: a lead of one bit is the most a party who stops can get, so a cheater’s best is one guessed bit."
+  },
+  {
+    "label": "Optimistic fair exchange",
+    "citation": "N. Asokan, V. Shoup and M. Waidner, “Optimistic fair exchange of digital signatures,” IEEE Journal on Selected Areas in Communications 18(4), 2000, pp. 593–610.",
+    "doi": "10.1109/49.839935",
+    "catalogId": "CL10891",
+    "checkedUtc": "2026-12-31",
+    "note": "Optimistic exchange: Optimistic fair exchange: a third party needed only when a player crashes or cheats, with abort and resolve sub-protocols and a TTP that keeps state. An abort blocks later resolves; a resolve turns a later abort into a hand-over of the deposited signature. When the TTP fails: Explains why a time limit is dangerous: a party who needs the trusted third party and cannot reach it before the limit expires loses fairness. Their protocol instead assumes a player can eventually reach the TTP; this exhibit removes that assumption, and the TTP’s honesty. Challenge: The optimistic exercises: abort and resolve with an honest TTP leave Bob no way to keep Alice’s signature alone."
+  },
+  {
+    "label": "Verifiably encrypted signatures",
+    "citation": "Dan Boneh, Craig Gentry, Ben Lynn and Hovav Shacham, “Aggregate and Verifiably Encrypted Signatures from Bilinear Maps,” EUROCRYPT 2003, LNCS 2656, pp. 416–432.",
+    "doi": "10.1007/3-540-39200-9_26",
+    "catalogId": "EP2002-0175",
+    "checkedUtc": "2026-12-31",
+    "note": "Optimistic exchange: The verifiably encrypted signature used as each escrow: an ElGamal encryption of a BLS signature under the adjudicator’s key, checked by one pairing equation, and opened only by the adjudicator after it checks the escrow is valid. When the TTP fails: The adjudicator can open any valid escrow. Nothing in the escrow limits to whom it hands the signature — which is how a colluding TTP serves Bob with every check passing. Challenge: The escrows Alice and Bob exchange in the optimistic exercises, and the adjudication a colluding TTP misuses."
+  },
+  {
+    "label": "Abuse-freeness",
+    "citation": "Juan A. Garay, Markus Jakobsson and Philip MacKenzie, “Abuse-Free Optimistic Contract Signing,” CRYPTO ’99, LNCS 1666, pp. 449–466.",
+    "doi": "10.1007/3-540-48405-1_29",
+    "catalogId": "CL23166",
+    "checkedUtc": "2026-12-31",
+    "note": "Optimistic exchange: Defines abuse-freeness: no party can prove to an outsider that it has the power to complete or abort the contract. A verifiably encrypted signature lets Bob do exactly that, so this protocol is not abuse-free."
+  },
+  {
+    "label": "Ed25519",
+    "citation": "S. Josefsson and I. Liusvaara, “Edwards-Curve Digital Signature Algorithm (EdDSA),” RFC 8032, January 2017.",
+    "doi": "10.17487/RFC8032",
+    "catalogId": null,
+    "checkedUtc": "2026-12-31",
+    "note": "Who goes first?: The Ed25519 signatures the two parties swap. The lab signs and verifies with strict RFC 8032 verification and pins the section 7.1 test vectors. Gradual release: Each locked item is an Ed25519 signature; once a search finds the key, the decrypted signature is checked with real Ed25519 verification."
+  },
+  {
+    "label": "Hash-to-curve",
+    "citation": "A. Faz-Hernandez, S. Scott, N. Sullivan, R. S. Wahby and C. A. Wood, “Hashing to Elliptic Curves,” RFC 9380, August 2023.",
+    "doi": "10.17487/RFC9380",
+    "catalogId": null,
+    "checkedUtc": "2026-12-31",
+    "note": "Optimistic exchange: Hash-to-curve for BLS12-381 G1: how the contract becomes the curve point each BLS signature signs. The lab pins all five BLS12381G1_XMD:SHA-256_SSWU_RO_ vectors."
+  }
+]

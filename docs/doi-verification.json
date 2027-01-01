@@ -1,0 +1,122 @@
+{
+  "checkedUtc": "2026-12-31",
+  "scope": "Bibliographic checks for every DOI in src/reading.json: each DOI resolves in OpenAlex and Crossref with the cited title, authors, year and pages (authors in citations as Crossref records them). Four are in the owner's Master Catalog (Paper IDs given) and were read there; the two RFCs were read at rfc-editor.org. Not cited: Pagnia and Gärtner's 1999 Darmstadt technical report (TUD-BS-1999-02) — no DOI exists and no official URL could be found on 2026-12-31, so the page's impossibility statement rests on what Even, Goldreich and Lempel report about Even and Yacobi. Not cited: the ASW EUROCRYPT '98 extended abstract (the lab follows the journal version, which was read).",
+  "records": [
+    {
+      "doi": "10.1007/978-1-4757-0602-4_19",
+      "title": "A Randomized Protocol for Signing Contracts",
+      "authors": [
+        "Shimon Even",
+        "Oded Goldreich",
+        "Abraham Lempel"
+      ],
+      "year": 1983,
+      "openalexId": "W1864248001",
+      "venue": "Advances in Cryptology: Proceedings of Crypto 82 (Springer, 1983)",
+      "pages": "205-210",
+      "catalogId": "CL29763",
+      "readingNote": "Read in the owner's library copy (CL29763): §1 (Even–Yacobi result, as reported), §4 step (4), §5 (at most one bit per key). OpenAlex's biblio for this DOI carries volume 28, issue 6 — the Communications of the ACM 1985 journal version's numbers; Crossref records the Crypto 82 proceedings chapter, pp. 205–210, 1983, which is what is cited.",
+      "citation": "S. Even, O. Goldreich and A. Lempel, “A Randomized Protocol for Signing Contracts,” Advances in Cryptology: Proceedings of Crypto 82, Springer, 1983, pp. 205–210.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-1-4757-0602-4_19",
+      "crossrefSource": "https://api.crossref.org/works/10.1007/978-1-4757-0602-4_19",
+      "checkedUtc": "2026-12-31"
+    },
+    {
+      "doi": "10.1109/49.839935",
+      "title": "Optimistic fair exchange of digital signatures",
+      "authors": [
+        "N. Asokan",
+        "Victor Shoup",
+        "Michael Waidner"
+      ],
+      "year": 2000,
+      "openalexId": "W2112240651",
+      "venue": "IEEE Journal on Selected Areas in Communications 18(4)",
+      "pages": "593-610",
+      "catalogId": "CL10891",
+      "readingNote": "Read in the owner's library copy (CL10891, the expanded report of 1 October 1999): §2.2 (time-limit risk), §2.3 (abort / resolve logic), §10 Protocol F. The library PDF is the expanded report, not the typeset journal article; section numbers follow it.",
+      "citation": "N. Asokan, V. Shoup and M. Waidner, “Optimistic fair exchange of digital signatures,” IEEE Journal on Selected Areas in Communications 18(4), 2000, pp. 593–610.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1109/49.839935",
+      "crossrefSource": "https://api.crossref.org/works/10.1109/49.839935",
+      "checkedUtc": "2026-12-31"
+    },
+    {
+      "doi": "10.1007/3-540-39200-9_26",
+      "title": "Aggregate and Verifiably Encrypted Signatures from Bilinear Maps",
+      "authors": [
+        "Dan Boneh",
+        "Craig Gentry",
+        "Ben Lynn",
+        "Hovav Shacham"
+      ],
+      "year": 2003,
+      "openalexId": "W1788452017",
+      "venue": "EUROCRYPT 2003, LNCS 2656",
+      "pages": "416-432",
+      "catalogId": "EP2002-0175",
+      "readingNote": "Read in the owner's library copy (EP2002-0175, the ePrint version): §4 (not abuse-free), §4.4 (VESigCreate / VESigVerify / Adjudicate, validate first, certified keys). The library PDF is the ePrint version; it was read from the owner's Drive, not fetched from IACR.",
+      "citation": "Dan Boneh, Craig Gentry, Ben Lynn and Hovav Shacham, “Aggregate and Verifiably Encrypted Signatures from Bilinear Maps,” EUROCRYPT 2003, LNCS 2656, pp. 416–432.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/3-540-39200-9_26",
+      "crossrefSource": "https://api.crossref.org/works/10.1007/3-540-39200-9_26",
+      "checkedUtc": "2026-12-31"
+    },
+    {
+      "doi": "10.1007/3-540-48405-1_29",
+      "title": "Abuse-Free Optimistic Contract Signing",
+      "authors": [
+        "Juan A. Garay",
+        "Markus Jakobsson",
+        "Philip D. MacKenzie"
+      ],
+      "year": 1999,
+      "openalexId": "W1958691507",
+      "venue": "CRYPTO '99, LNCS 1666",
+      "pages": "449-466",
+      "catalogId": "CL23166",
+      "readingNote": "Read in the owner's library copy (CL23166): abstract and §2 definitions (fair, abuse-free).",
+      "citation": "Juan A. Garay, Markus Jakobsson and Philip MacKenzie, “Abuse-Free Optimistic Contract Signing,” CRYPTO ’99, LNCS 1666, pp. 449–466.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/3-540-48405-1_29",
+      "crossrefSource": "https://api.crossref.org/works/10.1007/3-540-48405-1_29",
+      "checkedUtc": "2026-12-31"
+    },
+    {
+      "doi": "10.17487/RFC8032",
+      "title": "Edwards-Curve Digital Signature Algorithm (EdDSA)",
+      "authors": [
+        "Simon Josefsson",
+        "Ilari Liusvaara"
+      ],
+      "year": 2017,
+      "openalexId": "W2507130841",
+      "venue": "RFC Editor",
+      "pages": "-",
+      "catalogId": null,
+      "readingNote": "RFC text fetched from rfc-editor.org; §7.1 vectors checked against src/fx/rfc8032-vectors.json by script on 2026-12-31 (all five found).",
+      "citation": "S. Josefsson and I. Liusvaara, “Edwards-Curve Digital Signature Algorithm (EdDSA),” RFC 8032, January 2017.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.17487/RFC8032",
+      "crossrefSource": "https://api.crossref.org/works/10.17487/RFC8032",
+      "checkedUtc": "2026-12-31"
+    },
+    {
+      "doi": "10.17487/RFC9380",
+      "title": "Hashing to Elliptic Curves",
+      "authors": [
+        "Armando Faz-Hernández",
+        "S. Scott",
+        "Nick Sullivan",
+        "Riad S. Wahby",
+        "Christopher A. Wood"
+      ],
+      "year": 2023,
+      "openalexId": "W2797042583",
+      "venue": "RFC Editor",
+      "pages": "-",
+      "catalogId": null,
+      "readingNote": "RFC text fetched from rfc-editor.org; Appendix J.9.1 vectors extracted by script into src/fx/rfc9380-g1-vectors.json on 2026-12-31.",
+      "citation": "A. Faz-Hernandez, S. Scott, N. Sullivan, R. S. Wahby and C. A. Wood, “Hashing to Elliptic Curves,” RFC 9380, August 2023.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.17487/RFC9380",
+      "crossrefSource": "https://api.crossref.org/works/10.17487/RFC9380",
+      "checkedUtc": "2026-12-31"
+    }
+  ]
+}
