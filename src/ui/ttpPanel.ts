@@ -48,7 +48,7 @@ export function renderTtpPanel(root: HTMLElement): void {
           h('p', { class: 'negative-claim-title' }, 'What the optimistic protocol does NOT guarantee'),
           h('p', {}, NEGATIVE_CLAIM),
           h('p', {}, ttp.value === 'offline'
-            ? 'No message was forged and no check can fail: the TTP’s refusal is correctly signed and true — the record really is closed. Asokan, Shoup and Waidner warn of exactly this: with a time limit, a party who needs the TTP and cannot reach it in time loses fairness.'
+            ? 'No message was forged and no check failed: the TTP’s refusal is correctly signed and true — the record really is closed. Asokan, Shoup and Waidner warn of exactly this: with a time limit, a party who needs the TTP and cannot reach it in time loses fairness.'
             : 'The TTP checked Alice’s escrow — a real, passing check — and used its power to extract her signature for Bob without taking his. Alice’s abort token is correctly signed. Nothing Alice can verify shows what happened.'))
         : '',
       rawData('tp-raw', 'This exchange as data', runData(r)),

@@ -60,7 +60,7 @@ export function renderGradualPanel(root: HTMLElement): void {
       state === 'even'
         ? verdict('pass', 'EVEN — both keys were released in full; each side decrypted and verified the other’s signature.')
         : state === 'one-bit'
-          ? verdict('pass', `AT MOST ONE BIT AHEAD — ${r.lead === 1 ? 'Bob stopped first, so his remaining search is exactly half of Alice’s' : 'neither side is ahead'}. That is the guarantee: never zero, never more than one bit.`)
+          ? verdict('pass', `AT MOST ONE BIT AHEAD — ${r.lead === 1 ? 'Bob stopped first, so his remaining search is exactly half of Alice’s' : 'neither side is ahead'}. That is the guarantee: stopping early gains at most one bit.`)
           : verdict('alarm', `UNFAIR — Bob is ${r.lead} bits ahead: Alice accepted ${fooled ? 'bits that were false' : 'what she could not check'}, and her search from them ${r.aliceSearch.ran ? 'finds nothing' : 'cannot succeed'}.`),
       h('details', { class: 'disclosure' }, h('summary', {}, 'Every commitment check'), checkList('gr-checks', r.checks, 'Commitment checks, in order')),
       rawData('gr-raw', 'This release as data', {

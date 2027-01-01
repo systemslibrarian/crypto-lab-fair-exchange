@@ -85,10 +85,10 @@ export function renderOptimisticPanel(root: HTMLElement): void {
       'Bring in a trusted third party (TTP) — but only for disputes. Each party first sends an escrow: its signature locked so that only the TTP could unlock it, in a form the other side can still check is genuine. Then they swap the signatures themselves. If one side stops, the other takes the escrow to the TTP.',
       `The escrow here is the verifiably encrypted signature of Boneh, Gentry, Lynn and Shacham on BLS12-381: an ElGamal encryption of a BLS signature under the TTP’s key, checked with one pairing equation. Abort and resolve follow Asokan, Shoup and Waidner: an abort blocks every later resolve, and a resolve turns a later abort into a hand-over. The TTP keeps one record per transaction and accepts requests until tick ${DEADLINE}.`,
     ),
+    note('info', 'The four flows: 1 Alice → Bob VES_A; 2 Bob → Alice VES_B; 3 Alice → Bob σ_A; 4 Bob → Alice σ_B. Each party sends its real signature only after holding a checked escrow of the other’s.'),
     h('div', { class: 'controls' }, control('op-schedule', 'Schedule', selectWrap(schedule), 'Each run makes fresh BLS keys for Alice, Bob and the TTP.')),
     h('div', { class: 'action-row' }, run),
     out,
-    note('info', 'The four flows: 1 Alice → Bob VES_A; 2 Bob → Alice VES_B; 3 Alice → Bob σ_A; 4 Bob → Alice σ_B. Each party sends its real signature only after holding a checked escrow of the other’s.'),
     note('caveat', h('span', {}, 'Built for this page: BGLS assume a map ψ from G2 to G1 that BLS12-381 does not have, so the TTP publishes its key in both groups and everyone checks the two agree with a pairing. Time is a simulated clock; there is no network. For Asokan–Shoup–Waidner’s own Protocol E — a Schnorr promise, an RSA-OAEP escrow and a cut-and-choose verifiable escrow — see the ', h('a', { href: 'https://crypto-lab.systemslibrarian.dev/learn/fair-exchange/' }, 'Fair Exchange workshop'), '.')),
     threatModel({
       attacker: 'Either party: stopping, sending a bad escrow, or racing the other to the TTP.',

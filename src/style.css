@@ -377,6 +377,7 @@ html[data-theme="light"] .exhibit-strip { --strip-line: var(--control-border); }
 .pill {
   display: inline-flex;
   align-items: center;
+  gap: 0.25rem;
   font-weight: 700;
   font-size: 0.78rem;
   border-radius: 999px;
